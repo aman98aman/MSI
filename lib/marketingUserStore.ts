@@ -122,6 +122,11 @@ export async function getMarketingUsersAsync(): Promise<MarketingUserRecord[]> {
       if (db) {
         const mongoDocs = await db.collection('marketing_users').find({}).toArray();
 
+      if (mongoDocs && mongoDocs.length === 0 && diskUsers.length > 0) {
+        await db.collection('marketing_users').insertMany(diskUsers as any);
+        return diskUsers;
+      }
+
       if (mongoDocs && mongoDocs.length > 0) {
         const mapped: MarketingUserRecord[] = mongoDocs.map((doc: any) => ({
           id: doc.id || doc._id?.toString() || `mkt-${Date.now()}`,

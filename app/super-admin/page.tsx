@@ -43,6 +43,7 @@ import {
   Phone,
   Mail,
   MapPin,
+  ChevronLeft,
   ChevronRight,
   FolderOpen,
   Copy,
@@ -176,6 +177,8 @@ export default function SuperAdminMasterDashboard() {
   const [leadSearchInput, setLeadSearchInput] = useState('');
   const [leadDateFilter, setLeadDateFilter] = useState('');
   const [leadSourceFilter, setLeadSourceFilter] = useState('All');
+  const [leadsPage, setLeadsPage] = useState(1);
+  const LEADS_PER_PAGE = 50;
 
   const [editStudentTotalFee, setEditStudentTotalFee] = useState('0');
   const [editStudentPaidFee, setEditStudentPaidFee] = useState('0');
@@ -2805,6 +2808,16 @@ export default function SuperAdminMasterDashboard() {
     });
   }, [leads, leadStatusFilter, leadSearchInput, searchQuery, leadDateFilter, leadSourceFilter]);
 
+  const totalLeadPages = Math.max(1, Math.ceil(filteredLeads.length / LEADS_PER_PAGE));
+  const paginatedLeads = useMemo(() => {
+    const start = (leadsPage - 1) * LEADS_PER_PAGE;
+    return filteredLeads.slice(start, start + LEADS_PER_PAGE);
+  }, [filteredLeads, leadsPage]);
+
+  useEffect(() => {
+    setLeadsPage(1);
+  }, [leadStatusFilter, leadSearchInput, searchQuery, leadDateFilter, leadSourceFilter]);
+
   // ── 2a. Bulk Student Deletion Handlers ─────────────────────────────────────
   const isAllFilteredStudentsSelected =
     filteredStudents.length > 0 &&
@@ -2876,14 +2889,16 @@ export default function SuperAdminMasterDashboard() {
 
   // ── 2b. Leads Selection & Deletion Handlers ────────────────────────────────
   const isAllFilteredLeadsSelected =
-    filteredLeads.length > 0 &&
-    filteredLeads.every((ld) => selectedLeadIds.includes(ld.id));
+    paginatedLeads.length > 0 &&
+    paginatedLeads.every((ld) => selectedLeadIds.includes(ld.id));
 
   const toggleSelectAllLeads = () => {
     if (isAllFilteredLeadsSelected) {
-      setSelectedLeadIds([]);
+      const pageIds = paginatedLeads.map((ld) => ld.id);
+      setSelectedLeadIds((prev) => prev.filter((id) => !pageIds.includes(id)));
     } else {
-      setSelectedLeadIds(filteredLeads.map((ld) => ld.id));
+      const pageIds = paginatedLeads.map((ld) => ld.id);
+      setSelectedLeadIds((prev) => Array.from(new Set([...prev, ...pageIds])));
     }
   };
 
@@ -4651,7 +4666,7 @@ export default function SuperAdminMasterDashboard() {
                           </td>
                         </tr>
                       ) : (
-                        filteredLeads.map((ld) => {
+                        paginatedLeads.map((ld) => {
                           const rowClass =
                             ld.status === 'Dead'
                               ? 'border-l-4 border-l-rose-500 bg-rose-500/5 hover:bg-rose-500/10'
@@ -4746,6 +4761,76 @@ export default function SuperAdminMasterDashboard() {
                     </tbody>
                   </table>
                 </div>
+
+                {/* 50 Rows per Page Pagination Bar (Requirement) */}
+                {filteredLeads.length > 0 && (
+                  <div className="px-6 py-4 border-t border-slate-200/80 dark:border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 bg-slate-50/70 dark:bg-white/[0.02]">
+                    <div className="text-xs text-slate-500 dark:text-slate-400">
+                      Showing{' '}
+                      <span className="font-bold text-slate-900 dark:text-white">
+                        {(leadsPage - 1) * LEADS_PER_PAGE + 1}
+                      </span>{' '}
+                      to{' '}
+                      <span className="font-bold text-slate-900 dark:text-white">
+                        {Math.min(leadsPage * LEADS_PER_PAGE, filteredLeads.length)}
+                      </span>{' '}
+                      of{' '}
+                      <span className="font-bold text-slate-900 dark:text-white">
+                        {filteredLeads.length}
+                      </span>{' '}
+                      leads (50 per page)
+                    </div>
+
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setLeadsPage((p) => Math.max(1, p - 1))}
+                        disabled={leadsPage === 1}
+                        className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-white/10 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer flex items-center gap-1"
+                      >
+                        <ChevronLeft className="w-3.5 h-3.5" />
+                        <span>Previous</span>
+                      </button>
+
+                      <div className="flex items-center gap-1">
+                        {Array.from({ length: totalLeadPages }, (_, i) => i + 1)
+                          .filter((p) => p === 1 || p === totalLeadPages || Math.abs(p - leadsPage) <= 2)
+                          .map((p, idx, arr) => {
+                            const prev = arr[idx - 1];
+                            const showEllipsis = prev && p - prev > 1;
+                            return (
+                              <React.Fragment key={p}>
+                                {showEllipsis && (
+                                  <span className="px-1 text-slate-400 text-xs select-none">...</span>
+                                )}
+                                <button
+                                  type="button"
+                                  onClick={() => setLeadsPage(p)}
+                                  className={`w-8 h-8 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center ${
+                                    leadsPage === p
+                                      ? 'bg-indigo-600 text-white shadow-sm'
+                                      : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5 border border-transparent hover:border-slate-200 dark:hover:border-white/10'
+                                  }`}
+                                >
+                                  {p}
+                                </button>
+                              </React.Fragment>
+                            );
+                          })}
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => setLeadsPage((p) => Math.min(totalLeadPages, p + 1))}
+                        disabled={leadsPage === totalLeadPages}
+                        className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-white/10 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer flex items-center gap-1"
+                      >
+                        <span>Next</span>
+                        <ChevronRight className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* Floating Bulk Action Bar for Selected Leads */}

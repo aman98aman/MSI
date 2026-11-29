@@ -816,7 +816,7 @@ export async function getStudentsAsync(): Promise<RegisteredStudentUser[]> {
       return validStudents;
     };
 
-    const timeoutPromise = new Promise<null>((resolve) => setTimeout(() => resolve(null), 3000));
+    const timeoutPromise = new Promise<null>((resolve) => setTimeout(() => resolve(null), 12000));
     const result = await Promise.race([fetchMongo(), timeoutPromise]);
     if (result) return result;
   } catch (err) {

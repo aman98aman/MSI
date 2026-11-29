@@ -20,6 +20,7 @@ import {
   MSILecture,
   addLectureToCourseAction,
   deleteLectureFromCourseAction,
+  getStoredCourses,
 } from '@/lib/lmsStore';
 import { getSavedRecordedLectures } from '@/lib/liveStreamPeer';
 import { toBunnyEmbedUrl } from '@/lib/bunnyStream';
@@ -76,7 +77,7 @@ export default function TeacherLectureModal({
 
     setIsSubmitting(true);
     try {
-      addLectureToCourseAction(course.id, {
+      const { updatedCourses } = addLectureToCourseAction(course.id, {
         title: lectureTitle.trim(),
         duration: duration.trim() || '45 mins',
         videoUrl: videoUrl.trim(),
@@ -93,6 +94,16 @@ export default function TeacherLectureModal({
             ]
           : undefined,
       });
+
+      // Synchronize added lecture/session to server disk & MongoDB Atlas
+      const updatedCourse = updatedCourses.find((c) => c.id === course.id);
+      if (updatedCourse) {
+        fetch('/api/courses', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(updatedCourse),
+        }).catch((err) => console.warn('Failed to sync added lecture to API:', err));
+      }
 
       setSuccessToast(`Lecture added successfully! It is now live in student portals.`);
       onLectureSaved();
@@ -117,6 +128,16 @@ export default function TeacherLectureModal({
   const handleDeleteLecture = (lectureId: string, title: string) => {
     if (!confirm(`Are you sure you want to delete "${title}"?`)) return;
     deleteLectureFromCourseAction(course.id, lectureId);
+    // Synchronize deleted lecture to server disk & MongoDB Atlas
+    const updatedCourses = getStoredCourses();
+    const updatedCourse = updatedCourses.find((c) => c.id === course.id);
+    if (updatedCourse) {
+      fetch('/api/courses', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(updatedCourse),
+      }).catch((err) => console.warn('Failed to sync deleted lecture to API:', err));
+    }
     onLectureSaved();
   };
 

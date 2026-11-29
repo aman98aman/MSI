@@ -802,13 +802,27 @@ export async function getTeachersAsync(): Promise<{ teachers: TeacherApprovalRec
         const diskTeachers = readTeachersFromDisk();
         const diskDeleted = readDeletedTeachersFromDisk();
 
-        // Build set of deleted IDs, emails, and phones
+        const isSharedOrPlaceholderPhone = (p: string) => {
+          const clean = (p || '').replace(/\D/g, '').slice(-10);
+          return (
+            !clean ||
+            clean === '9800000000' ||
+            clean === '0000000000' ||
+            clean === '9792303434' ||
+            clean === '9634299858' ||
+            clean === '7986313013'
+          );
+        };
+
+        // Build set of deleted IDs and emails (never use shared or placeholder phone to mark deleted)
         const deletedSet = new Set<string>();
         for (const d of [...deletedDocs, ...diskDeleted]) {
           if (d.id) deletedSet.add(d.id.toLowerCase().trim());
           if (d.email) deletedSet.add(d.email.toLowerCase().trim());
           const dPhone = (d.phone || '').replace(/\D/g, '').slice(-10);
-          if (dPhone.length >= 10) deletedSet.add(dPhone);
+          if (dPhone.length >= 10 && !isSharedOrPlaceholderPhone(dPhone)) {
+            deletedSet.add(dPhone);
+          }
         }
 
         // Merge Mongo and Disk teachers so approved faculty are never lost
@@ -817,7 +831,11 @@ export async function getTeachersAsync(): Promise<{ teachers: TeacherApprovalRec
           const tId = (t.id || '').toLowerCase().trim();
           const tEmail = (t.email || '').toLowerCase().trim();
           const tPhone = (t.phone || '').replace(/\D/g, '').slice(-10);
-          if (deletedSet.has(tId) || deletedSet.has(tEmail) || (tPhone && deletedSet.has(tPhone))) {
+          if (
+            deletedSet.has(tId) ||
+            deletedSet.has(tEmail) ||
+            (tPhone && !isSharedOrPlaceholderPhone(tPhone) && deletedSet.has(tPhone))
+          ) {
             continue; // Skip deleted
           }
           if (t.id) teacherMap.set(t.id.toLowerCase(), t);
@@ -829,7 +847,11 @@ export async function getTeachersAsync(): Promise<{ teachers: TeacherApprovalRec
           const tId = (clean.id || '').toLowerCase().trim();
           const tEmail = (clean.email || '').toLowerCase().trim();
           const tPhone = (clean.phone || '').replace(/\D/g, '').slice(-10);
-          if (deletedSet.has(tId) || deletedSet.has(tEmail) || (tPhone && deletedSet.has(tPhone))) {
+          if (
+            deletedSet.has(tId) ||
+            deletedSet.has(tEmail) ||
+            (tPhone && !isSharedOrPlaceholderPhone(tPhone) && deletedSet.has(tPhone))
+          ) {
             continue; // Skip deleted
           }
           if (clean.id) teacherMap.set(clean.id.toLowerCase(), clean);

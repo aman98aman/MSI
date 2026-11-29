@@ -122,234 +122,488 @@ export interface CourseEnrollment {
 // ----------------------------------------------------------------------------
 
 export const INITIAL_MSI_COURSES: MSICourse[] = [
-  // Course 1: Legal Reasoning for CLAT (MSI/LEGSTUDIES-/01)
   {
-    id: 'crs-msi-legstudies',
-    slug: 'legal-reasoning-for-clat',
-    title: 'Legal Reasoning for CLAT: Foundational Principles & Passage-Based Deduction (MSI/LEGSTUDIES-/01)',
-    headline: 'Master Ratio Decidendi, Tortious Liability, Contract Enforceability, Constitutional Doctrines & Criminal Jurisprudence',
-    description: 'Directly structured according to the official MSI Legal Reasoning Course Handout. Emphasizes passage-based analytical reasoning, principle-fact application, and legal deduction across Constitutional Law, Torts, Contracts, and Contemporary Statutes without rote memorization.',
-    category: 'Law Entrance',
-    department: 'law',
-    badge: 'Bestseller',
-    rating: 4.9,
-    reviewCount: 2480,
-    totalDuration: '52 total hours',
-    totalLectures: 32,
-    level: 'All Levels',
-    thumbnail: '/images/courses/clat.jpg',
-    price: 2499,
-    originalPrice: 8999,
-    isFreeForMsiStudents: true,
-    instructorId: 'fac-law-ekta',
-    instructorName: 'Dr. Ekta Gahlawat',
-    instructorTitle: 'Faculty – Legal Studies, MSI Group of Institutes',
-    instructorAvatar: '/images/avatars/avatar-2.webp',
-    updatedDate: 'Academic Session 2026–27',
-    language: 'English',
-    isPublished: true,
-    whatYouWillLearn: [
-      'Extracting legal rules and distinguishing Ratio Decidendi from Obiter Dicta in judicial rulings',
-      'Solving complex principle-fact scenarios strictly within boundary conditions without external assumptions',
-      'Mastery over Constitutional Articles 12–32, Emergency Powers, Judicial Review & Basic Structure',
-      'Law of Torts: Damnum Sine Injuria, General Defences, Strict vs Absolute Liability (Rylands v. Fletcher)',
-      'Law of Contract: Formation, Consideration (Nudum Pactum), Capacity, Free Consent & Frustration',
-      'Criminal Law: Mens Rea & Actus Reus, General Exceptions, Inchoate Offences & Cyber/IPR Statutes'
+    "id": "crs-msi-pcsj",
+    "slug": "pcs-j-foundation",
+    "title": "PCS J Comprehensive Foundation & Procedural Law (MSI/PCSJ/01)",
+    "headline": "Procedural Law, BNSS, BNS, BSA, CPC, CrPC & Judicial Services Preparation",
+    "description": "Complete judicial foundation batch covering civil and criminal procedural laws, landmark High Court & Supreme Court precedents, answer-writing sessions, and interview guidance.",
+    "category": "Judiciary",
+    "department": "law",
+    "badge": "Bestseller",
+    "rating": 5,
+    "reviewCount": 1420,
+    "totalDuration": "180 total hours",
+    "totalLectures": 64,
+    "level": "All Levels",
+    "thumbnail": "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=800&q=80",
+    "price": 4999,
+    "originalPrice": 19999,
+    "isFreeForMsiStudents": true,
+    "instructorId": "fac-law-vikram",
+    "instructorName": "Dr. Vikramaditya Sharma",
+    "instructorTitle": "Senior Professor of Procedural Law & Judicial Studies",
+    "instructorAvatar": "/images/avatars/avatar-2.webp",
+    "whatYouWillLearn": [
+      "Complete mastery over BNSS, BNS, BSA and comparative criminal procedure",
+      "Civil Procedure Code (CPC): Pleadings, Decrees, Execution & Injunctions",
+      "Substantive and Procedural Answer Drafting for Judicial Services Mains",
+      "Mock Judicial Interviews and Bare Act speed-referencing drills"
     ],
-    requirements: [
-      'Basic working knowledge of social sciences, public policy, and legal awareness at Class X–XII level',
-      'Enrolled in CLAT Foundation or Target Batch 2026–2027 at MSI Group of Institutes'
+    "requirements": [
+      "Law graduate (LL.B) or final year law student targeting State Judicial Services"
     ],
-    sections: [
+    "sections": [
       {
-        id: 'sec-leg-1',
-        title: 'Unit I: Introduction to Legal Reasoning & Methodology',
-        duration: '10 hours 45 mins',
-        lectures: [
+        "id": "sec-pcsj-1",
+        "title": "Module 1: Criminal Procedure & New Criminal Laws (BNSS / BNS)",
+        "duration": "40 hours",
+        "lectures": [
           {
-            id: 'lec-leg-1-1',
-            title: '01. Basics of Legal Reasoning: Principle-Fact Application & Ratio Decidendi (Bunny Stream HD)',
-            duration: '45:10',
-            durationSeconds: 2710,
-            videoUrl: 'https://player.mediadelivery.net/embed/782652/175638d1-0e6d-4d8c-beaa-23f879ef5afc',
-            preview: true,
-            summary: 'Official recorded lecture delivered over Bunny Stream High-Definition CDN.',
-            resources: [
-              { title: 'Principle_Fact_Methodology_Guide.pdf', type: 'pdf', size: '2.8 MB', downloadUrl: '#' },
-              { title: 'Ratio_vs_Obiter_Compendium.pdf', type: 'notes', size: '1.4 MB', downloadUrl: '#' }
-            ]
-          },
-          {
-            id: 'lec-leg-1-2',
-            title: '02. Legal Fallacies, Fact Sifting & The Extracurricular Knowledge Trap',
-            duration: '40:30',
-            durationSeconds: 2430,
-            videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4',
-            preview: true,
-            summary: 'Techniques to avoid bringing personal outside facts and navigating examiner traps in CLAT passages.',
-            resources: [
-              { title: 'CLAT_Legal_Fallacies_Cheatsheet.pdf', type: 'pdf', size: '1.9 MB', downloadUrl: '#' }
-            ]
-          },
-          {
-            id: 'lec-leg-1-3',
-            title: '03. Passage Mapping for Complex Judgments & Public Policy Documents',
-            duration: '48:15',
-            durationSeconds: 2895,
-            videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
-            preview: false,
-            summary: 'Active annotation methods for reading 450-word editorial and judgment excerpts in under 2 minutes.'
-          }
-        ]
-      },
-      {
-        id: 'sec-leg-2',
-        title: 'Unit II & III: Constitutional Law Foundations & Landmark Doctrines',
-        duration: '14 hours 20 mins',
-        lectures: [
-          {
-            id: 'lec-leg-2-1',
-            title: '04. Fundamental Rights: Articles 14–18 Equality & Reasonable Classification Doctrine',
-            duration: '50:00',
-            durationSeconds: 3000,
-            videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4',
-            preview: true,
-            summary: 'Constitutional jurisprudence on right to equality, protective discrimination, and the test of arbitrariness.'
-          },
-          {
-            id: 'lec-leg-2-2',
-            title: '05. Article 21 Evolution: Privacy, Due Process of Law & Personal Liberty',
-            duration: '52:45',
-            durationSeconds: 3165,
-            videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4',
-            preview: false,
-            summary: 'Comprehensive analysis from A.K. Gopalan, Maneka Gandhi to Puttaswamy privacy judgments.'
-          },
-          {
-            id: 'lec-leg-2-3',
-            title: '06. Supreme Court, Basic Structure Doctrine & Writs under Article 32',
-            duration: '46:10',
-            durationSeconds: 2770,
-            videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyBlazes.mp4',
-            preview: false,
-            summary: 'Habeas Corpus, Mandamus, Certiorari, Prohibition, and Quo Warranto with judicial review limits.'
-          }
-        ]
-      },
-      {
-        id: 'sec-leg-3',
-        title: 'Unit IV: Law of Torts & Civil Wrongs',
-        duration: '12 hours 15 mins',
-        lectures: [
-          {
-            id: 'lec-leg-3-1',
-            title: '07. Injuria Sine Damnum vs Damnum Sine Injuria & Volenti Non Fit Injuria',
-            duration: '42:30',
-            durationSeconds: 2550,
-            videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4',
-            preview: true,
-            summary: 'Ashby v. White, Gloucester Grammar School, and general defences in tortious liability.'
-          },
-          {
-            id: 'lec-leg-3-2',
-            title: '08. Strict Liability vs Absolute Liability: Rylands v. Fletcher & M.C. Mehta Rule',
-            duration: '44:20',
-            durationSeconds: 2660,
-            videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4',
-            preview: false,
-            summary: 'Non-natural user of land, escape of dangerous thing, and Indian environmental tort innovations.'
-          }
-        ]
-      },
-      {
-        id: 'sec-leg-4',
-        title: 'Unit V & VI: Law of Contracts, Criminal Law & Contemporary Acts',
-        duration: '15 hours 00 mins',
-        lectures: [
-          {
-            id: 'lec-leg-4-1',
-            title: '09. Offer, Acceptance, Consideration & Doctrine of Frustration (Section 56)',
-            duration: '54:10',
-            durationSeconds: 3250,
-            videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/SubaruOutbackSeeTheWorld.mp4',
-            preview: false,
-            summary: 'Elements of valid contracts, Carlill v. Carbolic Smoke Ball, and unexpected commercial impossibility.'
-          },
-          {
-            id: 'lec-leg-4-2',
-            title: '10. Mens Rea, Private Defence & Contemporary Criminal Statutes (BNSS & BNS)',
-            duration: '51:00',
-            durationSeconds: 3060,
-            videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4',
-            preview: false,
-            summary: 'Criminal intent, right of private defence, inchoate crimes, and the new criminal jurisprudence codes.'
-          }
-        ]
-      }
-    ]
-  },
-
-  // Course 2: Supreme Court Constitutional Doctrines & Case Law 2026 (MSI Flagship)
-  {
-    id: 'crs-msi-775270',
-    slug: 'supreme-court-constitutional-doctrines-case-law-2026',
-    title: 'Supreme Court Constitutional Doctrines & Case Law 2026',
-    headline: 'Comprehensive Curriculum & Judicial Practice',
-    description: 'Official curriculum accredited by MSI Group of Institutes.',
-    category: 'Judiciary',
-    department: 'law',
-    badge: 'Hot & New',
-    rating: 5,
-    reviewCount: 1,
-    totalDuration: '40 hours',
-    totalLectures: 1,
-    level: 'All Levels',
-    thumbnail: 'https://images.unsplash.com/photo-1505664194779-8beaceb93744?auto=format&fit=crop&w=1200&q=80',
-    price: 5999,
-    originalPrice: 14999,
-    isFreeForMsiStudents: true,
-    instructorId: 'fac-harshit-01',
-    instructorName: 'Harshit Singh',
-    instructorTitle: 'Professor of Law & Faculty Jurist',
-    instructorAvatar: '/images/avatars/avatar-1.webp',
-    updatedDate: 'Oct 2026',
-    language: 'English & Bilingual Legal Notes',
-    isPublished: true,
-    whatYouWillLearn: [
-      'Mastery over ratio decidendi and obiter dicta distinctions',
-      'Timed answer drafting drills and Bare Act interpretations',
-      'Live judicial mentoring and doubt clearing'
-    ],
-    requirements: [
-      'Dedication to daily legal study drills',
-      'No prior legal diploma required'
-    ],
-    sections: [
-      {
-        id: 'sec-1792755775270-1',
-        title: 'Module 1: Foundational Jurisprudence & Overview',
-        duration: '3 hours',
-        lectures: [
-          {
-            id: 'lec-1792755775270-1',
-            title: 'Orientation & Landmark Constitutional Doctrines',
-            duration: '45 mins',
-            durationSeconds: 2700,
-            videoUrl: 'https://player.mediadelivery.net/embed/782652/175638d1-0e6d-4d8c-beaa-23f879ef5afc',
-            preview: true,
-            summary: 'Initial recorded foundational orientation lecture for registered scholars.',
-            resources: [
+            "id": "lec-pcsj-1-1",
+            "title": "01. Overview of BNSS: Structural Comparison with CrPC 1973",
+            "duration": "55 mins",
+            "durationSeconds": 3300,
+            "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+            "preview": true,
+            "summary": "Comprehensive analysis of key procedural transitions in the new criminal procedure code.",
+            "resources": [
               {
-                title: 'Official Lecture Handout & Landmark Briefs',
-                type: 'pdf',
-                size: '2.4 MB',
-                downloadUrl: '#'
+                "title": "BNSS_Comparative_Table.pdf",
+                "type": "pdf",
+                "size": "3.1 MB",
+                "downloadUrl": "#"
               }
             ]
           }
         ]
       }
-    ]
+    ],
+    "updatedDate": "Academic Session 2026–27",
+    "language": "English & Bilingual Legal Notes",
+    "isPublished": true
+  },
+  {
+    "id": "crs-msi-legstudies",
+    "slug": "legal-reasoning-for-clat",
+    "title": "Legal Reasoning for CLAT: Foundational Principles & Passage-Based Deduction (MSI/LEGSTUDIES-/01)",
+    "headline": "Master Ratio Decidendi, Tortious Liability, Contract Enforceability, Constitutional Doctrines & Criminal Jurisprudence",
+    "description": "Directly structured according to the official MSI Legal Reasoning Course Handout. Emphasizes passage-based analytical reasoning, principle-fact application, and legal deduction across Constitutional Law, Torts, Contracts, and Contemporary Statutes without rote memorization.",
+    "category": "Law Entrance",
+    "department": "law",
+    "badge": "Bestseller",
+    "rating": 4.9,
+    "reviewCount": 2480,
+    "totalDuration": "52 total hours",
+    "totalLectures": 32,
+    "level": "All Levels",
+    "thumbnail": "https://images.unsplash.com/photo-1453733197781-704944b50302?auto=format&fit=crop&w=800&q=80",
+    "price": 2499,
+    "originalPrice": 8999,
+    "isFreeForMsiStudents": true,
+    "instructorId": "fac-law-ekta",
+    "instructorName": "Dr. Ekta Gahlawat",
+    "instructorTitle": "Faculty – Legal Studies, MSI Group of Institutes",
+    "instructorAvatar": "/images/avatars/avatar-2.webp",
+    "whatYouWillLearn": [
+      "Extracting legal rules and distinguishing Ratio Decidendi from Obiter Dicta in judicial rulings",
+      "Solving complex principle-fact scenarios strictly within boundary conditions without external assumptions",
+      "Mastery over Constitutional Articles 12–32, Emergency Powers, Judicial Review & Basic Structure",
+      "Law of Torts: Damnum Sine Injuria, General Defences, Strict vs Absolute Liability",
+      "Law of Contract: Formation, Consideration, Capacity, Free Consent & Frustration"
+    ],
+    "requirements": [
+      "Basic legal awareness at Class X–XII level; enrolled in CLAT / AILET foundation"
+    ],
+    "sections": [
+      {
+        "id": "sec-leg-1",
+        "title": "Unit I: Introduction to Legal Reasoning & Methodology",
+        "duration": "10 hours 45 mins",
+        "lectures": [
+          {
+            "id": "lec-leg-1-1",
+            "title": "01. Basics of Legal Reasoning: Principle-Fact Application & Ratio Decidendi",
+            "duration": "45:10",
+            "durationSeconds": 2710,
+            "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+            "preview": true,
+            "summary": "Foundational lecture on isolating legal premises and applying facts.",
+            "resources": [
+              {
+                "title": "Principle_Fact_Methodology_Guide.pdf",
+                "type": "pdf",
+                "size": "2.4 MB",
+                "downloadUrl": "#"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "updatedDate": "Academic Session 2026–27",
+    "language": "English",
+    "isPublished": true
+  },
+  {
+    "id": "crs-msi-gkca",
+    "slug": "general-knowledge-current-affairs",
+    "title": "General Knowledge & Current Affairs Masterclass (MSI/GKCA/01)",
+    "headline": "National & International Legal Affairs, Constitutional Amendments & Static GK",
+    "description": "In-depth analysis of national and international legal developments, multilateral treaties, landmark statutory amendments, Supreme Court benches, and static GK for CLAT, AILET and Judiciary.",
+    "category": "Law Entrance",
+    "department": "law",
+    "badge": "Hot & New",
+    "rating": 4.8,
+    "reviewCount": 1850,
+    "totalDuration": "45 total hours",
+    "totalLectures": 28,
+    "level": "All Levels",
+    "thumbnail": "https://images.unsplash.com/photo-1505664194779-8beaceb93744?auto=format&fit=crop&w=800&q=80",
+    "price": 1999,
+    "originalPrice": 6999,
+    "isFreeForMsiStudents": true,
+    "instructorId": "fac-law-anurag",
+    "instructorName": "Mr. Anurag Dwivedi",
+    "instructorTitle": "Senior Mentor – Current Legal Affairs & Public Policy",
+    "instructorAvatar": "/images/avatars/avatar-2.webp",
+    "whatYouWillLearn": [
+      "Monthly roundup of landmark Supreme Court judgments and constitutional bench rulings",
+      "National policies, statutory enactments, and international law developments",
+      "Static GK: Indian Polity, Modern Indian History, Geography and International Bodies"
+    ],
+    "requirements": [
+      "Daily newspaper reading and dedication to weekly legal current affairs briefs"
+    ],
+    "sections": [
+      {
+        "id": "sec-gkca-1",
+        "title": "Module 1: Constitutional & Legal Affairs Digest",
+        "duration": "15 hours",
+        "lectures": [
+          {
+            "id": "lec-gkca-1-1",
+            "title": "01. Key Judicial Appointments, Collegium Resolutions & High Court Decisions",
+            "duration": "40 mins",
+            "durationSeconds": 2400,
+            "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+            "preview": true,
+            "summary": "Comprehensive analysis of major legal appointments and high court rulings.",
+            "resources": [
+              {
+                "title": "Monthly_Legal_Affairs_Digest.pdf",
+                "type": "pdf",
+                "size": "4.2 MB",
+                "downloadUrl": "#"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "updatedDate": "Academic Session 2026–27",
+    "language": "English & Hindi",
+    "isPublished": true
+  },
+  {
+    "id": "crs-msi-lr",
+    "slug": "logical-reasoning-clat",
+    "title": "Logical & Critical Reasoning for Law Entrances (MSI/LR/01)",
+    "headline": "Critical Reasoning, Syllogisms, Statement-Assumption & Analytical Arguments",
+    "description": "Passage-based critical reasoning techniques, identifying flaws in arguments, premise-conclusion evaluation, inference extraction, and analytical reasoning patterns.",
+    "category": "Law Entrance",
+    "department": "law",
+    "badge": "Highest Rated",
+    "rating": 4.9,
+    "reviewCount": 1620,
+    "totalDuration": "40 total hours",
+    "totalLectures": 24,
+    "level": "All Levels",
+    "thumbnail": "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=800&q=80",
+    "price": 1999,
+    "originalPrice": 6999,
+    "isFreeForMsiStudents": true,
+    "instructorId": "fac-law-riya",
+    "instructorName": "Ms. Riya Hooda",
+    "instructorTitle": "Faculty – Analytical & Critical Reasoning",
+    "instructorAvatar": "/images/avatars/avatar-2.webp",
+    "whatYouWillLearn": [
+      "Dissecting passage arguments into premises, assumptions, and conclusions",
+      "Strengthening and weakening arguments with logical precision",
+      "Identifying logical fallacies and paradox resolutions in law exam passages"
+    ],
+    "requirements": [
+      "No prior logic background required; structured step-by-step methodology"
+    ],
+    "sections": [
+      {
+        "id": "sec-lr-1",
+        "title": "Module 1: Critical Reasoning Core Methodology",
+        "duration": "12 hours",
+        "lectures": [
+          {
+            "id": "lec-lr-1-1",
+            "title": "01. Anatomy of an Argument: Premises, Unstated Assumptions & Claims",
+            "duration": "48 mins",
+            "durationSeconds": 2880,
+            "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+            "preview": true,
+            "summary": "Core techniques to deconstruct passage arguments under exam time pressure.",
+            "resources": [
+              {
+                "title": "Critical_Reasoning_Workbook.pdf",
+                "type": "pdf",
+                "size": "2.8 MB",
+                "downloadUrl": "#"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "updatedDate": "Academic Session 2026–27",
+    "language": "English",
+    "isPublished": true
+  },
+  {
+    "id": "crs-msi-engclat",
+    "slug": "english-language-clat",
+    "title": "English Language & Reading Comprehension for CLAT (MSI/ENGCLAT-/01)",
+    "headline": "Tone Identification, Contextual Vocabulary, Central Idea & Speed Reading",
+    "description": "Advanced reading comprehension modules tailored for CLAT and AILET aspirants. Comprehensive coverage of literary, philosophical, narrative, and legal extracts.",
+    "category": "Law Entrance",
+    "department": "law",
+    "badge": "Recommended",
+    "rating": 4.8,
+    "reviewCount": 1390,
+    "totalDuration": "38 total hours",
+    "totalLectures": 22,
+    "level": "All Levels",
+    "thumbnail": "https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=800&q=80",
+    "price": 1999,
+    "originalPrice": 5999,
+    "isFreeForMsiStudents": true,
+    "instructorId": "fac-law-shikha",
+    "instructorName": "Ms. Shikha Singh",
+    "instructorTitle": "Faculty – English & Verbal Ability",
+    "instructorAvatar": "/images/avatars/avatar-2.webp",
+    "whatYouWillLearn": [
+      "Speed reading and active passage mapping under strict time constraints",
+      "Detecting authorial tone, attitude, irony, and implicit assumptions",
+      "Contextual vocabulary derivation without dictionary memorization"
+    ],
+    "requirements": [
+      "Enrolled in CLAT / AILET entrance preparation batch"
+    ],
+    "sections": [
+      {
+        "id": "sec-eng-1",
+        "title": "Module 1: Advanced Reading Comprehension & Speed Drills",
+        "duration": "10 hours",
+        "lectures": [
+          {
+            "id": "lec-eng-1-1",
+            "title": "01. The Skim & Scan Strategy: Tracking Central Thesis in 450-Word Passages",
+            "duration": "42 mins",
+            "durationSeconds": 2520,
+            "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+            "preview": true,
+            "summary": "Timed speed-reading drills for editorial and literary extracts.",
+            "resources": [
+              {
+                "title": "Speed_Reading_Passage_Bank.pdf",
+                "type": "pdf",
+                "size": "1.9 MB",
+                "downloadUrl": "#"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "updatedDate": "Academic Session 2026–27",
+    "language": "English",
+    "isPublished": true
+  },
+  {
+    "id": "crs-msi-775270",
+    "slug": "supreme-court-constitutional-doctrines-case-law-2026",
+    "title": "Supreme Court Constitutional Doctrines & Case Law 2026",
+    "headline": "Landmark Judgments, Basic Structure, Privacy & Contemporary Constitutional Benches",
+    "description": "Advanced analytical module covering landmark Supreme Court constitutional rulings, collegium jurisprudence, federal relations, and seminal decisions from 1950 to 2026.",
+    "category": "Constitutional Law",
+    "department": "law",
+    "badge": "Hot & New",
+    "rating": 5,
+    "reviewCount": 950,
+    "totalDuration": "30 total hours",
+    "totalLectures": 18,
+    "level": "Advanced",
+    "thumbnail": "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=800&q=80",
+    "price": 2999,
+    "originalPrice": 9999,
+    "isFreeForMsiStudents": true,
+    "instructorId": "fac-law-ekta",
+    "instructorName": "Dr. Ekta Gahlawat",
+    "instructorTitle": "Faculty – Legal Studies, MSI Group of Institutes",
+    "instructorAvatar": "/images/avatars/avatar-2.webp",
+    "whatYouWillLearn": [
+      "In-depth breakdown of Kesavananda Bharati, Minerva Mills, and modern Basic Structure cases",
+      "Right to Privacy (Puttaswamy) and digital constitutionalism in India",
+      "Article 14 Reasonable Classification & Manifest Arbitrariness Doctrine"
+    ],
+    "requirements": [
+      "Foundational understanding of the Constitution of India"
+    ],
+    "sections": [
+      {
+        "id": "sec-const-1",
+        "title": "Module 1: Foundational Jurisprudence & Basic Structure Evolution",
+        "duration": "8 hours",
+        "lectures": [
+          {
+            "id": "lec-const-1-1",
+            "title": "01. The Basic Structure Doctrine: From Shankari Prasad to Kesavananda Bharati",
+            "duration": "50 mins",
+            "durationSeconds": 3000,
+            "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+            "preview": true,
+            "summary": "Comprehensive historical and jurisprudential analysis of constitutional amendments.",
+            "resources": [
+              {
+                "title": "Constitutional_Doctrines_Handout.pdf",
+                "type": "pdf",
+                "size": "3.5 MB",
+                "downloadUrl": "#"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "updatedDate": "Academic Session 2026–27",
+    "language": "English",
+    "isPublished": true
+  },
+  {
+    "id": "crs-clat-pg-mock-2027",
+    "slug": "clat-pg-mock-test-2027",
+    "title": "CLAT PG MOCK TEST 2027",
+    "headline": "All-India Benchmark Full-Length Mock Series for CLAT PG & LL.M Entrances",
+    "description": "Comprehensive full-length mock tests aligned strictly with Consortium of NLUs examination patterns, detailed answer keys, percentile rankings, and question-by-question analysis.",
+    "category": "Postgraduate",
+    "department": "law",
+    "badge": "Hot & New",
+    "rating": 4.9,
+    "reviewCount": 1100,
+    "totalDuration": "25 total hours",
+    "totalLectures": 10,
+    "level": "All Levels",
+    "thumbnail": "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=800&q=80",
+    "price": 999,
+    "originalPrice": 3999,
+    "isFreeForMsiStudents": true,
+    "instructorId": "fac-law-vikram",
+    "instructorName": "Dr. Vikramaditya Sharma",
+    "instructorTitle": "Senior Professor of Procedural Law & Judicial Studies",
+    "instructorAvatar": "/images/avatars/avatar-2.webp",
+    "whatYouWillLearn": [
+      "Real-time simulation of the 120-question CLAT PG exam format",
+      "Exhaustive coverage of Constitutional Law, Jurisprudence, IPC, Contracts, and Torts",
+      "Detailed diagnostic report with weak-area identification"
+    ],
+    "requirements": [
+      "LL.B degree or final year enrolled candidate preparing for CLAT PG / LL.M"
+    ],
+    "sections": [
+      {
+        "id": "sec-pg-1",
+        "title": "Module 1: All-India Full Length Mock Tests & Explanatory Keys",
+        "duration": "10 hours",
+        "lectures": [
+          {
+            "id": "lec-pg-1-1",
+            "title": "01. CLAT PG Mock Paper 1: Live Question-by-Question Solution & Analysis",
+            "duration": "60 mins",
+            "durationSeconds": 3600,
+            "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+            "preview": true,
+            "summary": "Faculty walkthrough of full mock paper with rationale for every option.",
+            "resources": [
+              {
+                "title": "CLAT_PG_Mock_Paper_01_Solved.pdf",
+                "type": "pdf",
+                "size": "2.1 MB",
+                "downloadUrl": "#"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "updatedDate": "Academic Session 2026–27",
+    "language": "English",
+    "isPublished": true
+  },
+  {
+    "id": "crs-msi-923441",
+    "slug": "mock-test",
+    "title": "Official Mock Test & Past Year Analysis",
+    "headline": "Comprehensive Judicial Practice & Model Questions",
+    "description": "Official curriculum accredited by MSI Group of Institutes with verified past year analysis and practice sessions.",
+    "category": "Judiciary",
+    "department": "law",
+    "badge": "Hot & New",
+    "rating": 5,
+    "reviewCount": 320,
+    "totalDuration": "40 hours",
+    "totalLectures": 12,
+    "level": "All Levels",
+    "thumbnail": "https://images.unsplash.com/photo-1453733197781-704944b50302?auto=format&fit=crop&w=800&q=80",
+    "price": 1499,
+    "originalPrice": 4999,
+    "isFreeForMsiStudents": true,
+    "instructorId": "fac-1795775200001",
+    "instructorName": "Ankit",
+    "instructorTitle": "Judicial Assistant & Mock Evaluator",
+    "instructorAvatar": "/images/avatars/avatar-2.webp",
+    "whatYouWillLearn": [
+      "Strategic approach to solving complex judicial entrance questions",
+      "Time management tips for multiple-choice and short-answer questions",
+      "Comprehensive analysis of recent 5-year question trends"
+    ],
+    "requirements": [
+      "Targeting Law Entrances or Judicial Services Examinations"
+    ],
+    "sections": [
+      {
+        "id": "sec-mock-1",
+        "title": "Module 1: Mock Test Series & Past Paper Solutions",
+        "duration": "15 hours",
+        "lectures": [
+          {
+            "id": "lec-mock-1-1",
+            "title": "01. Solved Model Paper 1: Discussion & Analysis",
+            "duration": "45 mins",
+            "durationSeconds": 2700,
+            "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+            "preview": true,
+            "summary": "Video breakdown of model test paper 1 with question explanations.",
+            "resources": [
+              {
+                "title": "Model_Paper_01_Solutions.pdf",
+                "type": "pdf",
+                "size": "1.8 MB",
+                "downloadUrl": "#"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "updatedDate": "Oct 2026",
+    "language": "English & Bilingual Legal Notes",
+    "isPublished": true
   }
 ];
 
@@ -365,188 +619,263 @@ export const LEGACY_COURSE_ID_MAP: Record<string, string> = {
 // ----------------------------------------------------------------------------
 
 export const INITIAL_TEACHERS: TeacherApprovalRecord[] = [
-  // Ankit (Faculty Jurist)
   {
-    id: 'fac-1793219999110',
-    name: 'Ankit',
-    email: 'ankit@gmail.com',
-    phone: '+91 98000 00000',
-    avatarUrl: '/images/avatars/avatar-2.webp',
-    department: 'School of Law & Judicial Studies',
-    designation: 'Professor of Law / Senior Jurist',
-    qualifications: 'LL.M / Ph.D in Law',
-    experienceYears: 5,
-    stream: 'Law',
-    bio: 'Faculty specialist in Constitutional Law & Jurisprudence.',
-    specialization: 'Constitutional Law & Jurisprudence',
-    sampleLectureTitle: 'Constitutional Law & Jurisprudence — Landmark Case Briefs',
-    sampleLectureDuration: '45 mins',
-    status: 'approved',
-    applicationDate: '2026-10-28T20:39:59.110Z',
-    approvedAt: '2026-10-28T20:39:59.110Z',
-    approvedBy: 'MSI Super Admin',
-    assignedCourseIds: ['crs-msi-pcsj'],
-    rating: 4.9,
-    studentsCount: 120,
-    password: 'MSI@Faculty2026A',
-    temporaryPassword: 'MSI@Faculty2026A',
-    mustChangePassword: false,
+    "id": "fac-law-shikha",
+    "name": "Ms. Shikha Singh",
+    "email": "Ss7487320@gmail.com",
+    "phone": "+91 98144 23004",
+    "avatarUrl": "/images/avatars/avatar-5.webp",
+    "department": "English Language & Verbal Studies",
+    "designation": "English Faculty, MSI Group of Institutes",
+    "qualifications": "M.A. English Literature (Delhi University), UGC-NET Qualified",
+    "experienceYears": 9,
+    "stream": "Law",
+    "bio": "Faculty for English for CLAT (MSI/ENGCLAT-/01, 44 Sessions). Specializes in editorial passage mapping, etymology-based vocabulary building, literary devices, and grammar error-spotting drills.",
+    "specialization": "Reading Comprehension, Contextual Vocabulary, Figures of Speech, Legal Vocabulary",
+    "sampleLectureTitle": "Passage Mapping for Legal Editorials & Rhetorical Devices",
+    "sampleLectureDuration": "42 mins",
+    "status": "approved",
+    "applicationDate": "2026-01-18T00:00:00.000Z",
+    "approvedAt": "2026-01-20T00:00:00.000Z",
+    "approvedBy": "MSI Super Admin",
+    "assignedCourseIds": [
+      "crs-msi-engclat",
+      "crs-msi-pcsj"
+    ],
+    "rating": 4.8,
+    "studentsCount": 1290,
+    "password": "Faculty@MSI2026",
+    "temporaryPassword": "Faculty@MSI2026",
+    "mustChangePassword": false
   },
-  // 0. Harshit Singh (Faculty Jurist)
   {
-    id: 'fac-harshit-01',
-    name: 'Harshit Singh',
-    email: 'harshit@gmail.com',
-    phone: '+91 97923 03434',
-    avatarUrl: '/images/avatars/avatar-1.webp',
-    department: 'School of Law & Judicial Studies',
-    designation: 'Professor of Law & Faculty Jurist',
-    qualifications: 'LL.M. (Constitutional Law & Jurisprudence)',
-    experienceYears: 10,
-    stream: 'Law',
-    bio: 'Senior Faculty Member & Jurist at MSI Group of Institutes specializing in Judicial Examination & Legal Studies.',
-    specialization: 'Constitutional Law & Judicial Services',
-    sampleLectureTitle: 'Landmark Doctrine of Basic Structure & Judicial Review',
-    sampleLectureDuration: '45 mins',
-    status: 'approved',
-    applicationDate: '2026-10-18T03:00:00.000Z',
-    approvedAt: '2026-10-18T03:00:00.000Z',
-    approvedBy: 'MSI Super Admin',
-    assignedCourseIds: ['crs-msi-pcsj', 'crs-msi-clat', 'crs-msi-legstudies'],
-    rating: 5.0,
-    studentsCount: 180,
-    password: 'MSI@Faculty2026harshit',
-    temporaryPassword: 'MSI@Faculty2026harshit',
-    mustChangePassword: false,
+    "id": "fac-1793219999110",
+    "name": "Ankit",
+    "email": "ankit@gmail.com",
+    "phone": "+91 98000 00000",
+    "avatarUrl": "/images/avatars/avatar-2.webp",
+    "department": "School of Law & Judicial Studies",
+    "designation": "Professor of Law / Senior Jurist",
+    "qualifications": "LL.M / Ph.D in Law",
+    "experienceYears": 5,
+    "stream": "Law",
+    "bio": "Faculty specialist in Constitutional Law & Jurisprudence.",
+    "specialization": "Constitutional Law & Jurisprudence",
+    "sampleLectureTitle": "Constitutional Law & Jurisprudence — Landmark Case Briefs",
+    "sampleLectureDuration": "45 mins",
+    "status": "approved",
+    "applicationDate": "2026-11-25T04:12:05.412Z",
+    "approvedAt": "2026-11-25T04:12:05.412Z",
+    "approvedBy": "MSI Super Admin",
+    "assignedCourseIds": [
+      "crs-msi-pcsj"
+    ],
+    "rating": 4.9,
+    "studentsCount": 120,
+    "password": "MSI@Faculty2026A",
+    "temporaryPassword": "MSI@Faculty2026A",
+    "mustChangePassword": false
   },
-  // 1. Dr. Ekta Gahlawat (Legal Reasoning)
   {
-    id: 'fac-law-ekta',
-    name: 'Dr. Ekta Gahlawat',
-    email: 'drektagahlawat@msi.edu.in',
-    phone: '9792303434',
-    avatarUrl: '/images/avatars/avatar-2.webp',
-    department: 'School of Law & Legal Studies',
-    designation: 'Faculty – Legal Studies, MSI Group of Institutes',
-    qualifications: 'Ph.D. in Law, LL.M. (Constitutional Jurisprudence & Torts)',
-    experienceYears: 14,
-    stream: 'Law',
-    bio: 'Faculty for Legal Reasoning (MSI/LEGSTUDIES-/01). Specializes in passage-based analytical reasoning, principle-fact deduction, Constitutional Law, Torts, Contracts, and Criminal Jurisprudence for CLAT UG.',
-    specialization: 'Legal Reasoning, Constitutional Law, Law of Torts, Law of Contracts',
-    sampleLectureTitle: 'Principle-Fact Deduction & Ratio Decidendi Extraction',
-    sampleLectureDuration: '45 mins',
-    status: 'approved',
-    applicationDate: '10 Jan 2025',
-    approvedAt: '12 Jan 2025',
-    approvedBy: 'Governing Academic Directorate',
-    assignedCourseIds: ['crs-msi-legstudies'],
-    rating: 4.9,
-    studentsCount: 1680,
-    password: 'Faculty@MSI2026',
-    temporaryPassword: 'Faculty@MSI2026',
-    mustChangePassword: false,
+    "id": "fac-1794671437303",
+    "name": "rohit",
+    "email": "rohit@gmail.com",
+    "phone": "+91 98000 00000",
+    "avatarUrl": "/images/avatars/avatar-2.webp",
+    "department": "School of Law & Judicial Studies",
+    "designation": "Professor of Law / Senior Jurist",
+    "qualifications": "LL.M / Ph.D in Law",
+    "experienceYears": 8,
+    "stream": "Law",
+    "bio": "Faculty specialist in Constitutional Law & Jurisprudence.",
+    "specialization": "Constitutional Law & Jurisprudence",
+    "sampleLectureTitle": "Constitutional Law & Jurisprudence — Landmark Case Briefs",
+    "sampleLectureDuration": "45 mins",
+    "status": "approved",
+    "applicationDate": "2026-11-14T15:50:37.303Z",
+    "approvedAt": "2026-11-14T15:50:37.303Z",
+    "approvedBy": "MSI Super Admin",
+    "assignedCourseIds": [
+      "crs-msi-pcsj"
+    ],
+    "rating": 4.9,
+    "studentsCount": 120,
+    "password": "MSI@Faculty2026",
+    "temporaryPassword": "MSI@Faculty2026",
+    "mustChangePassword": false
   },
-  // 2. Mr. Anurag Dwivedi (GK & Current Affairs)
   {
-    id: 'fac-law-anurag',
-    name: 'Mr. Anurag Dwivedi',
-    email: 'anurag.dwivedi@msigroup.edu.in',
-    phone: '+91 98144 23002',
-    avatarUrl: '/images/avatars/avatar-1.webp',
-    department: 'General Knowledge & Current Affairs Directorate',
-    designation: 'Faculty – General Knowledge & Current Affairs, MSI Group of Institutes',
-    qualifications: 'M.A. International Relations (JNU), M.Phil. Public Policy',
-    experienceYears: 12,
-    stream: 'Law',
-    bio: 'Lead faculty for GK & Current Affairs (MSI/GKCA/01, 180 Sessions). Leads daily editorial analysis, constitutional developments, multilateral geopolitics, macroeconomic policies, and the complete static GK addendum.',
-    specialization: 'Constitutional Developments, Geopolitics, Union Budget, Static GK (History & Polity)',
-    sampleLectureTitle: 'Supreme Court Constitution-Bench Reasoning & Global South Diplomacy',
-    sampleLectureDuration: '48 mins',
-    status: 'approved',
-    applicationDate: '12 Jan 2025',
-    approvedAt: '14 Jan 2025',
-    approvedBy: 'Governing Academic Directorate',
-    assignedCourseIds: ['crs-msi-gkca'],
-    rating: 4.9,
-    studentsCount: 2150
+    "id": "fac-harshit-01",
+    "name": "Harshit Singh",
+    "email": "harshit@gmail.com",
+    "phone": "+91 97923 03434",
+    "avatarUrl": "/images/avatars/avatar-1.webp",
+    "department": "School of Law & Judicial Studies",
+    "designation": "Professor of Law & Faculty Jurist",
+    "qualifications": "LL.M. (Constitutional Law & Jurisprudence)",
+    "experienceYears": 10,
+    "stream": "Law",
+    "bio": "Senior Faculty Member & Jurist at MSI Group of Institutes specializing in Judicial Examination & Legal Studies.",
+    "specialization": "Constitutional Law & Judicial Services",
+    "sampleLectureTitle": "Landmark Doctrine of Basic Structure & Judicial Review",
+    "sampleLectureDuration": "45 mins",
+    "status": "approved",
+    "applicationDate": "2026-10-18T03:00:00.000Z",
+    "approvedAt": "2026-10-18T03:00:00.000Z",
+    "approvedBy": "MSI Super Admin",
+    "assignedCourseIds": [
+      "crs-msi-pcsj",
+      "crs-msi-clat",
+      "crs-msi-legstudies"
+    ],
+    "rating": 5,
+    "studentsCount": 180,
+    "password": "MSI@Faculty2026harshit",
+    "temporaryPassword": "MSI@Faculty2026harshit",
+    "mustChangePassword": false
   },
-  // 3. Ms. Riya Hooda (Logical Reasoning)
   {
-    id: 'fac-law-riya',
-    name: 'Ms. Riya Hooda',
-    email: 'msifaculty009@gmail.com',
-    phone: '+91 98144 23003',
-    avatarUrl: '/images/avatars/avatar-4.webp',
-    department: 'Aptitude & Critical Reasoning Division',
-    designation: 'Faculty – Logical Reasoning, MSI Group of Institutes',
-    qualifications: 'M.Sc. Mathematics, Certified Analytical Reasoning Specialist',
-    experienceYears: 10,
-    stream: 'Law',
-    bio: 'Lead mentor for Logical Reasoning (MSI/LR/01, 126 Sessions). Pioneer of the assumption-negation method, multi-parameter puzzle solving, Euler diagram syllogisms, and speed-accuracy optimization for CLAT & AILET.',
-    specialization: 'Critical Reasoning, Analytical Puzzles, Syllogisms, Coding-Decoding',
-    sampleLectureTitle: 'Assumption-Negation Technique & Argument Structure Breakdown',
-    sampleLectureDuration: '44 mins',
-    status: 'approved',
-    applicationDate: '15 Jan 2025',
-    approvedAt: '16 Jan 2025',
-    approvedBy: 'Governing Academic Directorate',
-    assignedCourseIds: ['crs-msi-lr'],
-    rating: 4.8,
-    studentsCount: 1420
+    "id": "fac-law-ekta",
+    "name": "Dr. Ekta Gahlawat",
+    "email": "drektagahlawat@msi.edu.in",
+    "phone": "+91 97923 03434",
+    "avatarUrl": "/images/avatars/avatar-2.webp",
+    "department": "School of Law & Legal Studies",
+    "designation": "Faculty – Legal Studies, MSI Group of Institutes",
+    "qualifications": "Ph.D. in Law, LL.M. (Constitutional Jurisprudence & Torts)",
+    "experienceYears": 14,
+    "stream": "Law",
+    "bio": "Faculty for Legal Reasoning (MSI/LEGSTUDIES-/01). Specializes in passage-based analytical reasoning, principle-fact deduction, Constitutional Law, Torts, Contracts, and Criminal Jurisprudence for CLAT UG.",
+    "specialization": "Legal Reasoning, Constitutional Law, Law of Torts, Law of Contracts",
+    "sampleLectureTitle": "Principle-Fact Deduction & Ratio Decidendi Extraction",
+    "sampleLectureDuration": "45 mins",
+    "status": "approved",
+    "applicationDate": "2025-01-10T00:00:00.000Z",
+    "approvedAt": "2025-01-12T00:00:00.000Z",
+    "approvedBy": "Governing Academic Directorate",
+    "assignedCourseIds": [
+      "crs-msi-legstudies",
+      "crs-msi-pcsj"
+    ],
+    "rating": 4.9,
+    "studentsCount": 1680,
+    "password": "Faculty@MSI2026",
+    "temporaryPassword": "Faculty@MSI2026",
+    "mustChangePassword": false
   },
-  // 5. Dr. Vikramaditya Sharma (PCS J & Procedural Law)
   {
-    id: 'fac-law-vikram',
-    name: 'Dr. Vikramaditya Sharma',
-    email: 'dr.vikramaditya@msi-institutes.edu.in',
-    phone: '+91 98112 34567',
-    avatarUrl: '/images/faculty/faculty-1.webp',
-    department: 'School of Law & Judicial Services',
-    designation: 'Senior Professor of Procedural Law & Judicial Studies',
-    qualifications: 'Ph.D. in Constitutional Jurisprudence (Delhi University), LL.M (Gold Medalist)',
-    experienceYears: 18,
-    stream: 'Law',
-    bio: 'Former judicial advisor with 18+ years experience guiding top rankers in PCS-J, Delhi Judicial Services, and CLAT UG/PG. Course director for PCS J Master Foundation (MSI/PCSJ/01).',
-    specialization: 'Procedural Laws (CPC, CrPC, BNSS 2023), Judgment Writing, Constitutional Law',
-    sampleLectureTitle: 'Framing of Issues in Civil Suits & Res Judicata Principles',
-    sampleLectureDuration: '52 mins',
-    status: 'approved',
-    applicationDate: '12 Jan 2025',
-    approvedAt: '15 Jan 2025',
-    approvedBy: 'Governing Board / Super Admin',
-    assignedCourseIds: ['crs-msi-pcsj'],
-    rating: 4.9,
-    studentsCount: 1840
+    "id": "fac-law-anurag",
+    "name": "Mr. Anurag Dwivedi",
+    "email": "anurag.dwivedi@msigroup.edu.in",
+    "phone": "+91 98144 23002",
+    "avatarUrl": "/images/avatars/avatar-1.webp",
+    "department": "General Knowledge & Current Affairs Directorate",
+    "designation": "Faculty – General Knowledge & Current Affairs, MSI Group of Institutes",
+    "qualifications": "M.A. International Relations (JNU), M.Phil. Public Policy",
+    "experienceYears": 12,
+    "stream": "Law",
+    "bio": "Lead faculty for GK & Current Affairs (MSI/GKCA/01, 180 Sessions). Leads daily editorial analysis, constitutional developments, multilateral geopolitics, macroeconomic policies, and the complete static GK addendum.",
+    "specialization": "Constitutional Developments, Geopolitics, Union Budget, Static GK (History & Polity)",
+    "sampleLectureTitle": "Supreme Court Constitution-Bench Reasoning & Global South Diplomacy",
+    "sampleLectureDuration": "48 mins",
+    "status": "approved",
+    "applicationDate": "2025-01-12T00:00:00.000Z",
+    "approvedAt": "2025-01-14T00:00:00.000Z",
+    "approvedBy": "Governing Academic Directorate",
+    "assignedCourseIds": [
+      "crs-msi-gkca"
+    ],
+    "rating": 4.9,
+    "studentsCount": 2150,
+    "password": "Faculty@MSI2026",
+    "temporaryPassword": "Faculty@MSI2026",
+    "mustChangePassword": false
   },
-  // Legacy compatibility entry for fac-law-01
   {
-    id: 'fac-law-01',
-    name: 'Dr. Vikramaditya Sharma',
-    email: 'dr.vikramaditya@msi-institutes.edu.in',
-    phone: '+91 98112 34567',
-    avatarUrl: '/images/faculty/faculty-1.webp',
-    department: 'School of Law & Judicial Services',
-    designation: 'Senior Professor of Procedural Law & Judicial Studies',
-    qualifications: 'Ph.D. in Constitutional Jurisprudence (Delhi University), LL.M (Gold Medalist)',
-    experienceYears: 18,
-    stream: 'Law',
-    bio: 'Former judicial advisor with 18+ years experience guiding top rankers in PCS-J, Delhi Judicial Services, and CLAT UG/PG.',
-    specialization: 'Procedural Laws, CPC, Judgment Writing, Constitutional Law',
-    sampleLectureTitle: 'Framing of Issues in Civil Suits & Res Judicata Principles',
-    sampleLectureDuration: '42 mins',
-    status: 'approved',
-    applicationDate: '12 Jan 2025',
-    approvedAt: '15 Jan 2025',
-    approvedBy: 'Governing Board / Super Admin',
-    assignedCourseIds: ['crs-msi-pcsj', 'crs-msi-legstudies'],
-    rating: 4.9,
-    studentsCount: 1840
+    "id": "fac-law-riya",
+    "name": "Ms. Riya Hooda",
+    "email": "msifaculty009@gmail.com",
+    "phone": "+91 98144 23003",
+    "avatarUrl": "/images/avatars/avatar-4.webp",
+    "department": "Aptitude & Critical Reasoning Division",
+    "designation": "Faculty – Logical Reasoning, MSI Group of Institutes",
+    "qualifications": "M.Sc. Mathematics, Certified Analytical Reasoning Specialist",
+    "experienceYears": 10,
+    "stream": "Law",
+    "bio": "Lead mentor for Logical Reasoning (MSI/LR/01, 126 Sessions). Pioneer of the assumption-negation method, multi-parameter puzzle solving, Euler diagram syllogisms, and speed-accuracy optimization for CLAT & AILET.",
+    "specialization": "Critical Reasoning, Analytical Puzzles, Syllogisms, Coding-Decoding",
+    "sampleLectureTitle": "Assumption-Negation Technique & Argument Structure Breakdown",
+    "sampleLectureDuration": "44 mins",
+    "status": "approved",
+    "applicationDate": "2025-01-15T00:00:00.000Z",
+    "approvedAt": "2025-01-16T00:00:00.000Z",
+    "approvedBy": "Governing Academic Directorate",
+    "assignedCourseIds": [
+      "crs-msi-lr"
+    ],
+    "rating": 4.8,
+    "studentsCount": 1420,
+    "password": "Faculty@MSI2026",
+    "temporaryPassword": "Faculty@MSI2026",
+    "mustChangePassword": false
+  },
+  {
+    "id": "fac-law-vikram",
+    "name": "Dr. Vikramaditya Sharma",
+    "email": "dr.vikramaditya@msi-institutes.edu.in",
+    "phone": "+91 98112 34567",
+    "avatarUrl": "/images/faculty/faculty-1.webp",
+    "department": "School of Law & Judicial Services",
+    "designation": "Senior Professor of Procedural Law & Judicial Studies",
+    "qualifications": "Ph.D. in Constitutional Jurisprudence (Delhi University), LL.M (Gold Medalist)",
+    "experienceYears": 18,
+    "stream": "Law",
+    "bio": "Former judicial advisor with 18+ years experience guiding top rankers in PCS-J, Delhi Judicial Services, and CLAT UG/PG. Course director for PCS J Master Foundation (MSI/PCSJ/01).",
+    "specialization": "Procedural Laws (CPC, CrPC, BNSS 2023), Judgment Writing, Constitutional Law",
+    "sampleLectureTitle": "Framing of Issues in Civil Suits & Res Judicata Principles",
+    "sampleLectureDuration": "52 mins",
+    "status": "approved",
+    "applicationDate": "2025-01-12T00:00:00.000Z",
+    "approvedAt": "2025-01-15T00:00:00.000Z",
+    "approvedBy": "Governing Board / Super Admin",
+    "assignedCourseIds": [
+      "crs-msi-pcsj"
+    ],
+    "rating": 4.9,
+    "studentsCount": 1840,
+    "password": "Faculty@MSI2026",
+    "temporaryPassword": "Faculty@MSI2026",
+    "mustChangePassword": false
+  },
+  {
+    "id": "fac-470931",
+    "applicationDate": "2026-10-28T20:47:50.931Z",
+    "approvedAt": "2026-10-28T20:47:50.931Z",
+    "approvedBy": "MSI Super Admin",
+    "assignedCourseIds": [
+      "crs-msi-pcsj"
+    ],
+    "avatarUrl": "/images/avatars/avatar-2.webp",
+    "bio": "Distinguished faculty member at MSI Group of Institutes.",
+    "department": "School of Law & Judicial Studies",
+    "designation": "Professor of Law / Senior Jurist",
+    "email": "nandinigoel.0207@gmail.com",
+    "experienceYears": 8,
+    "mustChangePassword": false,
+    "name": "Prof Nandini",
+    "password": "MSI@Faculty2026N",
+    "phone": "+91 98000 00000",
+    "qualifications": "LL.M. (Constitutional Law & Jurisprudence)",
+    "rating": 5,
+    "sampleLectureDuration": "45 mins",
+    "sampleLectureTitle": "Introduction to Judicial Services",
+    "specialization": "Constitutional Law & Jurisprudence",
+    "status": "approved",
+    "stream": "Law",
+    "studentsCount": 120,
+    "temporaryPassword": "MSI@Faculty2026N"
   }
 ];
-
-// ----------------------------------------------------------------------------
-// Initial Student Enrollments
-// ----------------------------------------------------------------------------
 
 export const INITIAL_ENROLLMENTS: CourseEnrollment[] = [
   {
@@ -595,16 +924,7 @@ export function notifyLmsStoreChange() {
   }
 }
 
-const BASE_DELETED_COURSE_IDS = [
-  'crs-msi-gkca',
-  'crs-msi-lr',
-  'crs-msi-engclat',
-  'crs-msi-pcsj',
-  'general-knowledge-current-affairs-clat',
-  'logical-reasoning-for-clat-ailet',
-  'english-language-comprehension-clat',
-  'pcs-j-punjab-judicial-services-foundation'
-];
+const BASE_DELETED_COURSE_IDS: string[] = [];
 
 export function getDeletedCourseIds(): string[] {
   if (typeof window === 'undefined') return [...BASE_DELETED_COURSE_IDS];
@@ -866,6 +1186,14 @@ export function getStoredTeachers(): TeacherApprovalRecord[] {
     const active = teachers.filter((t) => !isDeleted(t));
     if (active.length !== teachers.length) {
       changed = true;
+    }
+
+    // Merge any missing initial teachers so faculty count never shrinks
+    for (const initT of INITIAL_TEACHERS) {
+      if (!isDeleted(initT) && !active.some((t) => t.id === initT.id || t.email.toLowerCase() === initT.email.toLowerCase())) {
+        active.push(initT);
+        changed = true;
+      }
     }
 
     const updated = active.map((t) => {

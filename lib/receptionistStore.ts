@@ -28,6 +28,18 @@ const SEED_RECEPTIONISTS: ReceptionistRecord[] = [
     status: 'active',
     createdAt: '2026-01-01T00:00:00.000Z',
     role: 'reception',
+    designation: 'Senior Front Desk Executive',
+  },
+  {
+    id: 'rec-631526',
+    name: 'Pooja Verma',
+    phone: '9811223344',
+    email: 'pooja@msi.edu.in',
+    password: 'Pooja@Reception2026',
+    status: 'active',
+    createdAt: '2026-10-23T11:40:31.526Z',
+    role: 'reception',
+    designation: 'Front Desk Officer',
   },
 ];
 

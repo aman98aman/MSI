@@ -109,7 +109,7 @@
       "crs-msi-clat",
       "crs-msi-legstudies"
     ],
-    "rating": 5.0,
+    "rating": 5,
     "studentsCount": 180,
     "password": "MSI@Faculty2026harshit",
     "temporaryPassword": "MSI@Faculty2026harshit",
@@ -227,5 +227,33 @@
     "password": "Faculty@MSI2026",
     "temporaryPassword": "Faculty@MSI2026",
     "mustChangePassword": false
+  },
+  {
+    "id": "fac-470931",
+    "applicationDate": "2026-10-28T20:47:50.931Z",
+    "approvedAt": "2026-10-28T20:47:50.931Z",
+    "approvedBy": "MSI Super Admin",
+    "assignedCourseIds": [
+      "crs-msi-pcsj"
+    ],
+    "avatarUrl": "/images/avatars/avatar-2.webp",
+    "bio": "Distinguished faculty member at MSI Group of Institutes.",
+    "department": "School of Law & Judicial Studies",
+    "designation": "Professor of Law / Senior Jurist",
+    "email": "nandinigoel.0207@gmail.com",
+    "experienceYears": 8,
+    "mustChangePassword": false,
+    "name": "Prof Nandini",
+    "password": "MSI@Faculty2026N",
+    "phone": "+91 98000 00000",
+    "qualifications": "LL.M. (Constitutional Law & Jurisprudence)",
+    "rating": 5,
+    "sampleLectureDuration": "45 mins",
+    "sampleLectureTitle": "Introduction to Judicial Services",
+    "specialization": "Constitutional Law & Jurisprudence",
+    "status": "approved",
+    "stream": "Law",
+    "studentsCount": 120,
+    "temporaryPassword": "MSI@Faculty2026N"
   }
 ]

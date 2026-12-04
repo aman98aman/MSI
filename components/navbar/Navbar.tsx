@@ -48,6 +48,7 @@ export default function Navbar({ onOpenEnquiry }: NavbarProps) {
     liveBadge: string;
     liveLink: string;
   } | null>(null);
+  const [showPublicLiveMenu, setShowPublicLiveMenu] = useState(false);
 
   useEffect(() => {
     fetch('/api/live-ticker')
@@ -56,6 +57,18 @@ export default function Navbar({ onOpenEnquiry }: NavbarProps) {
         if (d?.success && d.config) setLiveTicker(d.config);
       })
       .catch(() => {});
+
+    const fetchPublicLive = () => {
+      fetch('/api/public-live')
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          setShowPublicLiveMenu(Boolean(d?.show_menu));
+        })
+        .catch(() => {});
+    };
+    fetchPublicLive();
+    window.addEventListener('msi_public_live_updated', fetchPublicLive);
+    return () => window.removeEventListener('msi_public_live_updated', fetchPublicLive);
   }, []);
 
   // Logged in user detection
@@ -314,6 +327,19 @@ export default function Navbar({ onOpenEnquiry }: NavbarProps) {
                 </Link>
               );
             })}
+            {showPublicLiveMenu && (
+              <Link
+                href="/live"
+                className={`relative px-3 py-2 text-[13px] font-extrabold tracking-wide rounded-xl transition-all duration-200 inline-flex items-center gap-1.5 ${
+                  pathname === '/live'
+                    ? 'bg-rose-600 text-white shadow-sm'
+                    : 'bg-rose-600/10 text-rose-700 hover:bg-rose-600 hover:text-white border border-rose-600/25'
+                }`}
+              >
+                <span className="w-2 h-2 rounded-full bg-current animate-pulse" />
+                <span>LIVE</span>
+              </Link>
+            )}
           </nav>
 
           {/* Desktop Action Buttons: Login + Enquire CTA */}
@@ -492,6 +518,18 @@ export default function Navbar({ onOpenEnquiry }: NavbarProps) {
                     </Link>
                   );
                 })}
+                {showPublicLiveMenu && (
+                  <Link
+                    href="/live"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="px-3.5 py-2.5 text-base font-extrabold rounded-xl bg-rose-600/10 text-rose-700 border border-rose-600/25 flex items-center justify-between"
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full bg-rose-600 animate-pulse" />
+                      LIVE Broadcast
+                    </span>
+                  </Link>
+                )}
               </div>
 
               {/* Login and Account Actions */}

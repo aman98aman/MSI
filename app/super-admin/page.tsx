@@ -99,6 +99,7 @@ import ExcelLeadManagerModal from '@/components/super-admin/ExcelLeadManagerModa
 import FeeReceiptModal from '@/components/student/FeeReceiptModal';
 import ThemeToggle from '@/components/glass/ThemeToggle';
 import HomePopupManager from '@/components/super-admin/HomePopupManager';
+import PublicLiveManager from '@/components/super-admin/PublicLiveManager';
 
 
 type AdminTab =
@@ -110,7 +111,8 @@ type AdminTab =
   | 'gallery'
   | 'transactions'
   | 'marketing'
-  | 'homePopup';
+  | 'homePopup'
+  | 'publicLive';
 
 interface RegisteredStudent {
   id: string;
@@ -3546,6 +3548,23 @@ export default function SuperAdminMasterDashboard() {
               </div>
               <span className="px-2 py-0.5 rounded-full bg-green-100 text-green-800 text-[10px] font-bold">
                 LIVE
+              </span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab('publicLive')}
+              className={`w-full flex items-center justify-between px-3 py-2 rounded-xl transition-colors text-left cursor-pointer ${
+                activeTab === 'publicLive'
+                  ? 'bg-[#E8EEFF] text-[#89190E] font-bold shadow-xs'
+                  : 'text-[#58413D] hover:bg-[#F0F3FF] hover:text-[#071B37]'
+              }`}
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <Radio className="w-4 h-4 shrink-0" />
+                <span className="truncate">Public YouTube Live</span>
+              </div>
+              <span className="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-bold">
+                YT
               </span>
             </button>
           </div>
@@ -9826,6 +9845,15 @@ export default function SuperAdminMasterDashboard() {
       {activeTab === 'homePopup' && (
         <div className="p-6 sm:p-8">
           <HomePopupManager />
+        </div>
+      )}
+
+      {/* ================================================================ */}
+      {/* TAB: WEBSITE CONTENT -> PUBLIC YOUTUBE LIVE                      */}
+      {/* ================================================================ */}
+      {activeTab === 'publicLive' && (
+        <div className="p-6 sm:p-8">
+          <PublicLiveManager />
         </div>
       )}
     </div>

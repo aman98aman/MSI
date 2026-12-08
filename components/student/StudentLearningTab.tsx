@@ -69,14 +69,49 @@ export default function StudentLearningTab({
   const [selectedSubject, setSelectedSubject] = useState<string>('all');
   const [selectedPyqYear, setSelectedPyqYear] = useState<number | 'all'>('all');
 
+  // Real Published Faculty Notes from MongoDB (/api/lms/notes)
+  const [liveNotes, setLiveNotes] = useState<
+    {
+      id: string;
+      title: string;
+      description: string;
+      courseId: string;
+      courseName: string;
+      pdfPath: string;
+      pdfOriginalName: string;
+      uploadedBy: string;
+      createdAt: string;
+    }[]
+  >([]);
+
   // Enrolled MSI Courses State
   const [enrolledMsi, setEnrolledMsi] = useState<{
     course: MSICourse;
     enrollment: CourseEnrollment;
   }[]>([]);
 
-  const loadMsi = () => {
-    const allCourses = getStoredCourses();
+  const loadMsi = async () => {
+    let allCourses = getStoredCourses();
+    try {
+      const crsRes = await fetch('/api/courses', { cache: 'no-store' });
+      if (crsRes.ok) {
+        const crsData = await crsRes.json();
+        if (crsData.success && Array.isArray(crsData.courses)) {
+          allCourses = crsData.courses;
+        }
+      }
+    } catch {}
+
+    try {
+      const notesRes = await fetch('/api/lms/notes?published=true', { cache: 'no-store' });
+      if (notesRes.ok) {
+        const notesData = await notesRes.json();
+        if (notesData.success && Array.isArray(notesData.notes)) {
+          setLiveNotes(notesData.notes);
+        }
+      }
+    } catch {}
+
     const allEnrollments = getStoredEnrollments();
     const storedPhone = typeof window !== 'undefined' ? localStorage.getItem('msi_active_student_phone') || '' : '';
     const cleanPhone = (studentPhone || storedPhone).replace(/\D/g, '').slice(-10);
@@ -201,10 +236,10 @@ export default function StudentLearningTab({
         {/* Sub-section Pill Switcher */}
         <div className="flex flex-wrap items-center gap-2 mt-4">
           {[
-            { id: 'all', label: 'All Resources', count: enrolledMsi.length + videos.length + notes.length },
+            { id: 'all', label: 'All Resources', count: enrolledMsi.length + videos.length + liveNotes.length },
             { id: 'msi', label: 'MSI Masterclasses', count: enrolledMsi.length },
             { id: 'videos', label: 'Recorded Lectures', count: videos.length },
-            { id: 'notes', label: 'Notes & PDFs', count: notes.length },
+            { id: 'notes', label: 'Notes & PDFs', count: liveNotes.length },
             { id: 'pyqs', label: 'PYQ Papers', count: pyqs.length },
             { id: 'assignments', label: 'Assignments', count: assignments.length },
           ].map((item) => (
@@ -392,7 +427,7 @@ export default function StudentLearningTab({
       )}
 
       {/* 2. Recorded Videos Section */}
-      {(subSection === 'all' || subSection === 'videos') && (
+      {(subSection === 'all' || subSection === 'videos') && filteredVideos.length > 0 && (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2">
@@ -481,63 +516,79 @@ export default function StudentLearningTab({
         </div>
       )}
 
-      {/* 3. Notes & Compendiums Section */}
+      {/* 3. Notes & Compendiums Section (Real Faculty Published Notes from MongoDB) */}
       {(subSection === 'all' || subSection === 'notes') && (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2">
               <FileText className="w-5 h-5 text-[#89190E]" />
               <h3 className="font-serif text-lg font-bold text-[#10233F]">
-                Annotated Bare Acts, Faculty Notes & Case Compendiums
+                Faculty Approved Notes, Lectures & Study Materials
               </h3>
             </div>
-            <span className="text-xs text-[#526174]">{filteredNotes.length} Documents</span>
+            <span className="text-xs text-[#526174]">{liveNotes.length} Documents</span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {filteredNotes.map((note) => (
-              <div
-                key={note.id}
-                className="p-5 rounded-3xl bg-white border border-[#E8DCCB] hover:border-[#89190E] transition-all flex flex-col justify-between shadow-xs"
-              >
-                <div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-[#FFF3DD] text-[#89190E]">
-                      {note.category}
+          {liveNotes.length === 0 ? (
+            <div className="p-8 rounded-3xl bg-white border border-[#E8DCCB] text-center text-xs text-[#526174]">
+              No study notes or PDFs have been published by faculty yet.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {liveNotes.map((note) => (
+                <div
+                  key={note.id}
+                  className="p-5 rounded-3xl bg-white border border-[#E8DCCB] hover:border-[#89190E] transition-all flex flex-col justify-between shadow-xs"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-[#FFF3DD] text-[#89190E] truncate max-w-[70%]">
+                        {note.courseName || 'MSI Law Course'}
+                      </span>
+                      <span className="text-[10px] font-mono text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200 font-bold">
+                        Approved
+                      </span>
+                    </div>
+                    <h4 className="font-serif font-bold text-sm text-[#10233F] mt-2 leading-snug">
+                      {note.title}
+                    </h4>
+                    <p className="text-xs text-[#526174] mt-1 line-clamp-2">
+                      {note.description || note.pdfOriginalName}
+                    </p>
+                    <span className="text-[11px] text-[#526174] block mt-1.5">
+                      Uploaded by: <strong className="text-[#10233F]">{note.uploadedBy}</strong>
                     </span>
-                    <span className="text-xs font-mono text-[#526174]">{note.fileSize}</span>
                   </div>
-                  <h4 className="font-serif font-bold text-sm text-[#10233F] mt-2 leading-snug">
-                    {note.title}
-                  </h4>
-                  <p className="text-xs text-[#526174] mt-1">{note.subject}</p>
-                  <span className="text-[11px] text-[#526174] block mt-1">
-                    Compiled by: {note.faculty} • {note.pages} Pages
-                  </span>
-                </div>
 
-                <div className="mt-4 pt-3 border-t border-[#E8DCCB] flex items-center justify-between">
-                  <span className="text-[11px] text-[#526174]">{note.uploadDate}</span>
-                  <a
-                    href={note.downloadUrl}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      alert(`Downloading official MSI PDF: ${note.title}`);
-                    }}
-                    className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-[#FFF9EF] hover:bg-[#89190E] text-[#89190E] hover:text-white border border-[#E8DCCB] text-xs font-bold transition-all"
-                  >
-                    <Download className="w-3.5 h-3.5" />
-                    <span>Download</span>
-                  </a>
+                  <div className="mt-4 pt-3 border-t border-[#E8DCCB] flex items-center justify-between">
+                    <span className="text-[11px] text-[#526174]">
+                      {note.createdAt
+                        ? new Date(note.createdAt).toLocaleDateString('en-IN', {
+                            day: 'numeric',
+                            month: 'short',
+                            year: 'numeric',
+                          })
+                        : 'Published'}
+                    </span>
+                    <a
+                      href={note.pdfPath}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-[#FFF9EF] hover:bg-[#89190E] text-[#89190E] hover:text-white border border-[#E8DCCB] text-xs font-bold transition-all"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      <span>Open / Download PDF</span>
+                    </a>
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
-      {/* 4. Previous Year Exam Papers (PYQs) */}
-      {(subSection === 'all' || subSection === 'pyqs') && (
+      {/* 4. Previous Year Exam Papers (PYQs) — Only shown if PYQs exist */}
+      {(subSection === 'all' || subSection === 'pyqs') && filteredPyqs.length > 0 && (
         <div className="p-6 sm:p-7 rounded-3xl bg-white border border-[#E8DCCB] shadow-xs space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E8DCCB]">
             <div>

@@ -1,0 +1,31 @@
+[
+  {
+    "streamId": "0556fbaf-e50d-4331-98cc-5a819dec62c6",
+    "organizationId": "a289565d-f944-4e37-9208-c6a0279d904a",
+    "title": "Live Moot & Masterclass: Law Cohort 2026",
+    "description": "Live lecture by Ms. Riya Hooda for PCS J Comprehensive Foundation & Procedural Law (MSI/PCSJ/01)",
+    "courseId": "crs-msi-pcsj",
+    "courseTitle": "PCS J Comprehensive Foundation & Procedural Law (MSI/PCSJ/01)",
+    "targetBatch": "All Enrolled Batches",
+    "teacherId": "fac-law-riya",
+    "teacherName": "Ms. Riya Hooda",
+    "teacherEmail": "msifaculty009@gmail.com",
+    "status": "LIVE",
+    "startedAt": "2026-12-08T09:38:31.221Z",
+    "streamKey": "live_sec_2114b09c0cac082a9567b9742c0c2f84a67df2350a341e52",
+    "rtmpIngestUrl": "rtmp://stream.codekap.in:1935/live",
+    "recordingEnabled": true,
+    "chatMessages": [
+      {
+        "id": "msg-1796722785448-ymkd",
+        "sender": "Deepika",
+        "text": "hloo",
+        "time": "03:09 pm",
+        "isTeacher": false,
+        "timestamp": 1796722785449,
+        "studentId": "MSI-2026-6632"
+      }
+    ],
+    "activeViewers": []
+  }
+]

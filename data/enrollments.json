@@ -1,1 +1,77 @@
-[]
+[
+  {
+    "id": "enr-635339-wm7i",
+    "studentId": "msi-stu-8168466632",
+    "studentPhone": "8168466632",
+    "studentName": "Deepika",
+    "courseId": "crs-msi-pcsj",
+    "courseTitle": "PCS J Comprehensive Foundation & Procedural Law (MSI/PCSJ/01)",
+    "enrolledAt": "8 Dec 2026",
+    "progressPercentage": 0,
+    "completedLectureIds": [],
+    "assignedBy": "super-admin",
+    "assignedByName": "MSI Super Admin",
+    "assignedNote": "Authorized by MSI Super Admin Directorate",
+    "certificateIssued": false
+  },
+  {
+    "id": "enr-601052-ty00",
+    "studentId": "msi-stu-ankit",
+    "studentPhone": "9876543210",
+    "studentName": "Ankit Sir",
+    "courseId": "crs-msi-pcsj",
+    "courseTitle": "MSI Course",
+    "enrolledAt": "8 Dec 2026",
+    "progressPercentage": 0,
+    "completedLectureIds": [],
+    "assignedBy": "super-admin",
+    "assignedByName": "Ms. Riya Hooda",
+    "assignedNote": "Assigned under faculty Ms. Riya Hooda curriculum.",
+    "certificateIssued": false
+  },
+  {
+    "id": "enr-600975-xwom",
+    "studentId": "staff-harshit",
+    "studentPhone": "9792303434",
+    "studentName": "Harshit",
+    "courseId": "crs-msi-pcsj",
+    "courseTitle": "MSI Course",
+    "enrolledAt": "8 Dec 2026",
+    "progressPercentage": 0,
+    "completedLectureIds": [],
+    "assignedBy": "super-admin",
+    "assignedByName": "Ms. Riya Hooda",
+    "assignedNote": "Assigned under faculty Ms. Riya Hooda curriculum.",
+    "certificateIssued": false
+  },
+  {
+    "id": "enr-600789-iohe",
+    "studentId": "msi-stu-002",
+    "studentPhone": "9814423001",
+    "studentName": "Meera Sen",
+    "courseId": "crs-msi-pcsj",
+    "courseTitle": "MSI Course",
+    "enrolledAt": "8 Dec 2026",
+    "progressPercentage": 0,
+    "completedLectureIds": [],
+    "assignedBy": "super-admin",
+    "assignedByName": "Ms. Riya Hooda",
+    "assignedNote": "Assigned under faculty Ms. Riya Hooda curriculum.",
+    "certificateIssued": false
+  },
+  {
+    "id": "enr-600560-5pnf",
+    "studentId": "msi-stu-001",
+    "studentPhone": "9811234567",
+    "studentName": "Aarav Sharma",
+    "courseId": "crs-msi-pcsj",
+    "courseTitle": "MSI Course",
+    "enrolledAt": "8 Dec 2026",
+    "progressPercentage": 0,
+    "completedLectureIds": [],
+    "assignedBy": "super-admin",
+    "assignedByName": "Ms. Riya Hooda",
+    "assignedNote": "Assigned under faculty Ms. Riya Hooda curriculum.",
+    "certificateIssued": false
+  }
+]

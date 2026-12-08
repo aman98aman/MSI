@@ -1,1 +1,13 @@
-[]
+[
+  {
+    "id": "mkt-1795967619912-683",
+    "name": "pradeep",
+    "phone": "9891641685",
+    "email": "9891641685@msi-institutes.edu.in",
+    "password": "pradeep@Marketing",
+    "status": "active",
+    "createdAt": "2026-11-29T15:53:39.912Z",
+    "role": "marketing",
+    "designation": "Marketing Executive"
+  }
+]

@@ -11,16 +11,16 @@
     "rating": 5,
     "reviewCount": 1420,
     "totalDuration": "180 total hours",
-    "totalLectures": 64,
+    "totalLectures": 5,
     "level": "All Levels",
     "thumbnail": "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=800&q=80",
     "price": 4999,
     "originalPrice": 19999,
     "isFreeForMsiStudents": true,
-    "instructorId": "fac-law-vikram",
-    "instructorName": "Dr. Vikramaditya Sharma",
-    "instructorTitle": "Senior Professor of Procedural Law & Judicial Studies",
-    "instructorAvatar": "/images/avatars/avatar-2.webp",
+    "instructorId": "fac-law-riya",
+    "instructorName": "Ms. Riya Hooda",
+    "instructorTitle": "Faculty – Logical Reasoning, MSI Group of Institutes",
+    "instructorAvatar": "/images/avatars/avatar-4.webp",
     "whatYouWillLearn": [
       "Complete mastery over BNSS, BNS, BSA and comparative criminal procedure",
       "Civil Procedure Code (CPC): Pleadings, Decrees, Execution & Injunctions",
@@ -37,78 +37,84 @@
         "duration": "40 hours",
         "lectures": [
           {
-            "id": "lec-pcsj-1-1",
-            "title": "01. Overview of BNSS: Structural Comparison with CrPC 1973",
-            "duration": "55 mins",
-            "durationSeconds": 3300,
-            "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+            "id": "lec-crs-msi-pcsj-1796727717999",
+            "title": "Lecture 1:  testing",
+            "duration": "45 mins",
+            "durationSeconds": 2700,
+            "videoUrl": "/api/lms/video-access?id=6b17e386447c1e6dc7a60553&file=1796727686327-Screen_Recording_2026-02-02_234612.mp4",
             "preview": true,
-            "summary": "Comprehensive analysis of key procedural transitions in the new criminal procedure code.",
+            "summary": "testingtestingtestingtestingtestingtestingtestingtestingtestingtestingtestingtestingtestingtestingtesting",
             "resources": [
               {
-                "title": "BNSS_Comparative_Table.pdf",
+                "title": "Lecture 1:  testing Handout & Bare Act Notes",
                 "type": "pdf",
-                "size": "3.1 MB",
+                "size": "2.4 MB",
                 "downloadUrl": "#"
               }
             ]
-          }
-        ]
-      }
-    ],
-    "updatedDate": "Academic Session 2026–27",
-    "language": "English & Bilingual Legal Notes",
-    "isPublished": true
-  },
-  {
-    "id": "crs-msi-legstudies",
-    "slug": "legal-reasoning-for-clat",
-    "title": "Legal Reasoning for CLAT: Foundational Principles & Passage-Based Deduction (MSI/LEGSTUDIES-/01)",
-    "headline": "Master Ratio Decidendi, Tortious Liability, Contract Enforceability, Constitutional Doctrines & Criminal Jurisprudence",
-    "description": "Directly structured according to the official MSI Legal Reasoning Course Handout. Emphasizes passage-based analytical reasoning, principle-fact application, and legal deduction across Constitutional Law, Torts, Contracts, and Contemporary Statutes without rote memorization.",
-    "category": "Law Entrance",
-    "department": "law",
-    "badge": "Bestseller",
-    "rating": 4.9,
-    "reviewCount": 2480,
-    "totalDuration": "52 total hours",
-    "totalLectures": 32,
-    "level": "All Levels",
-    "thumbnail": "https://images.unsplash.com/photo-1453733197781-704944b50302?auto=format&fit=crop&w=800&q=80",
-    "price": 2499,
-    "originalPrice": 8999,
-    "isFreeForMsiStudents": true,
-    "instructorId": "fac-law-ekta",
-    "instructorName": "Dr. Ekta Gahlawat",
-    "instructorTitle": "Faculty – Legal Studies, MSI Group of Institutes",
-    "instructorAvatar": "/images/avatars/avatar-2.webp",
-    "whatYouWillLearn": [
-      "Extracting legal rules and distinguishing Ratio Decidendi from Obiter Dicta in judicial rulings",
-      "Solving complex principle-fact scenarios strictly within boundary conditions without external assumptions",
-      "Mastery over Constitutional Articles 12–32, Emergency Powers, Judicial Review & Basic Structure",
-      "Law of Torts: Damnum Sine Injuria, General Defences, Strict vs Absolute Liability",
-      "Law of Contract: Formation, Consideration, Capacity, Free Consent & Frustration"
-    ],
-    "requirements": [
-      "Basic legal awareness at Class X–XII level; enrolled in CLAT / AILET foundation"
-    ],
-    "sections": [
-      {
-        "id": "sec-leg-1",
-        "title": "Unit I: Introduction to Legal Reasoning & Methodology",
-        "duration": "10 hours 45 mins",
-        "lectures": [
+          },
           {
-            "id": "lec-leg-1-1",
-            "title": "01. Basics of Legal Reasoning: Principle-Fact Application & Ratio Decidendi",
-            "duration": "45:10",
-            "durationSeconds": 2710,
-            "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+            "id": "lec-crs-msi-pcsj-1796728056013",
+            "title": "Lecture 2:  testing 2",
+            "duration": "45 mins",
+            "durationSeconds": 2700,
+            "videoUrl": "/api/lms/video-access?id=6b17e4ea447c1e6dc7a60624&file=1796728042430-lecture-1796728042353.webm",
             "preview": true,
-            "summary": "Foundational lecture on isolating legal premises and applying facts.",
+            "summary": "Classroom recording with landmark case law briefs.",
             "resources": [
               {
-                "title": "Principle_Fact_Methodology_Guide.pdf",
+                "title": "Lecture 2:  testing 2 Handout & Bare Act Notes",
+                "type": "pdf",
+                "size": "2.4 MB",
+                "downloadUrl": "#"
+              }
+            ]
+          },
+          {
+            "id": "lec-crs-msi-pcsj-1796728940832",
+            "title": "Lecture 3:   test 3",
+            "duration": "45 mins",
+            "durationSeconds": 2700,
+            "videoUrl": "codekap://vod/0e5d43f7-fd30-477e-9a49-7f480f3476d7?fallback=%2Fapi%2Flms%2Fvideo-access%3Fid%3D6b17e85e447c1e6dc7a6062a%26file%3D1796728921200-Screen_Recording_2025-09-30_094802.mp4",
+            "preview": true,
+            "summary": "Classroom recording with landmark case law briefs.",
+            "resources": [
+              {
+                "title": "Lecture 3:   test 3 Handout & Bare Act Notes",
+                "type": "pdf",
+                "size": "2.4 MB",
+                "downloadUrl": "#"
+              }
+            ]
+          },
+          {
+            "id": "lec-crs-msi-pcsj-1796729331779",
+            "title": "Lecture 4: testing",
+            "duration": "45 mins",
+            "durationSeconds": 2700,
+            "videoUrl": "codekap://vod/2648bf42-4a68-4497-8bc1-fa2253f76db9?fallback=%2Fapi%2Flms%2Fvideo-access%3Fid%3D6b17e9f1447c1e6dc7a60667%26file%3D1796729327404-lecture-1796729327328.webm",
+            "preview": true,
+            "summary": "Classroom recording with landmark case law briefs.",
+            "resources": [
+              {
+                "title": "Lecture 4: testing Handout & Bare Act Notes",
+                "type": "pdf",
+                "size": "2.4 MB",
+                "downloadUrl": "#"
+              }
+            ]
+          },
+          {
+            "id": "lec-crs-msi-pcsj-1796729608214",
+            "title": "Lecture 5: test 5",
+            "duration": "45 mins",
+            "durationSeconds": 2700,
+            "videoUrl": "/api/lms/video-access?id=6b17eae8447c1e6dc7a6066b&file=1796729576294-promptX.mp4",
+            "preview": true,
+            "summary": "Classroom recording with landmark case law briefs.",
+            "resources": [
+              {
+                "title": "Lecture 5: test 5 Handout & Bare Act Notes",
                 "type": "pdf",
                 "size": "2.4 MB",
                 "downloadUrl": "#"
@@ -118,368 +124,9 @@
         ]
       }
     ],
-    "updatedDate": "Academic Session 2026–27",
-    "language": "English",
-    "isPublished": true
-  },
-  {
-    "id": "crs-msi-gkca",
-    "slug": "general-knowledge-current-affairs",
-    "title": "General Knowledge & Current Affairs Masterclass (MSI/GKCA/01)",
-    "headline": "National & International Legal Affairs, Constitutional Amendments & Static GK",
-    "description": "In-depth analysis of national and international legal developments, multilateral treaties, landmark statutory amendments, Supreme Court benches, and static GK for CLAT, AILET and Judiciary.",
-    "category": "Law Entrance",
-    "department": "law",
-    "badge": "Hot & New",
-    "rating": 4.8,
-    "reviewCount": 1850,
-    "totalDuration": "45 total hours",
-    "totalLectures": 28,
-    "level": "All Levels",
-    "thumbnail": "https://images.unsplash.com/photo-1505664194779-8beaceb93744?auto=format&fit=crop&w=800&q=80",
-    "price": 1999,
-    "originalPrice": 6999,
-    "isFreeForMsiStudents": true,
-    "instructorId": "fac-law-anurag",
-    "instructorName": "Mr. Anurag Dwivedi",
-    "instructorTitle": "Senior Mentor – Current Legal Affairs & Public Policy",
-    "instructorAvatar": "/images/avatars/avatar-2.webp",
-    "whatYouWillLearn": [
-      "Monthly roundup of landmark Supreme Court judgments and constitutional bench rulings",
-      "National policies, statutory enactments, and international law developments",
-      "Static GK: Indian Polity, Modern Indian History, Geography and International Bodies"
-    ],
-    "requirements": [
-      "Daily newspaper reading and dedication to weekly legal current affairs briefs"
-    ],
-    "sections": [
-      {
-        "id": "sec-gkca-1",
-        "title": "Module 1: Constitutional & Legal Affairs Digest",
-        "duration": "15 hours",
-        "lectures": [
-          {
-            "id": "lec-gkca-1-1",
-            "title": "01. Key Judicial Appointments, Collegium Resolutions & High Court Decisions",
-            "duration": "40 mins",
-            "durationSeconds": 2400,
-            "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
-            "preview": true,
-            "summary": "Comprehensive analysis of major legal appointments and high court rulings.",
-            "resources": [
-              {
-                "title": "Monthly_Legal_Affairs_Digest.pdf",
-                "type": "pdf",
-                "size": "4.2 MB",
-                "downloadUrl": "#"
-              }
-            ]
-          }
-        ]
-      }
-    ],
-    "updatedDate": "Academic Session 2026–27",
-    "language": "English & Hindi",
-    "isPublished": true
-  },
-  {
-    "id": "crs-msi-lr",
-    "slug": "logical-reasoning-clat",
-    "title": "Logical & Critical Reasoning for Law Entrances (MSI/LR/01)",
-    "headline": "Critical Reasoning, Syllogisms, Statement-Assumption & Analytical Arguments",
-    "description": "Passage-based critical reasoning techniques, identifying flaws in arguments, premise-conclusion evaluation, inference extraction, and analytical reasoning patterns.",
-    "category": "Law Entrance",
-    "department": "law",
-    "badge": "Highest Rated",
-    "rating": 4.9,
-    "reviewCount": 1620,
-    "totalDuration": "40 total hours",
-    "totalLectures": 24,
-    "level": "All Levels",
-    "thumbnail": "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=800&q=80",
-    "price": 1999,
-    "originalPrice": 6999,
-    "isFreeForMsiStudents": true,
-    "instructorId": "fac-law-riya",
-    "instructorName": "Ms. Riya Hooda",
-    "instructorTitle": "Faculty – Analytical & Critical Reasoning",
-    "instructorAvatar": "/images/avatars/avatar-2.webp",
-    "whatYouWillLearn": [
-      "Dissecting passage arguments into premises, assumptions, and conclusions",
-      "Strengthening and weakening arguments with logical precision",
-      "Identifying logical fallacies and paradox resolutions in law exam passages"
-    ],
-    "requirements": [
-      "No prior logic background required; structured step-by-step methodology"
-    ],
-    "sections": [
-      {
-        "id": "sec-lr-1",
-        "title": "Module 1: Critical Reasoning Core Methodology",
-        "duration": "12 hours",
-        "lectures": [
-          {
-            "id": "lec-lr-1-1",
-            "title": "01. Anatomy of an Argument: Premises, Unstated Assumptions & Claims",
-            "duration": "48 mins",
-            "durationSeconds": 2880,
-            "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
-            "preview": true,
-            "summary": "Core techniques to deconstruct passage arguments under exam time pressure.",
-            "resources": [
-              {
-                "title": "Critical_Reasoning_Workbook.pdf",
-                "type": "pdf",
-                "size": "2.8 MB",
-                "downloadUrl": "#"
-              }
-            ]
-          }
-        ]
-      }
-    ],
-    "updatedDate": "Academic Session 2026–27",
-    "language": "English",
-    "isPublished": true
-  },
-  {
-    "id": "crs-msi-engclat",
-    "slug": "english-language-clat",
-    "title": "English Language & Reading Comprehension for CLAT (MSI/ENGCLAT-/01)",
-    "headline": "Tone Identification, Contextual Vocabulary, Central Idea & Speed Reading",
-    "description": "Advanced reading comprehension modules tailored for CLAT and AILET aspirants. Comprehensive coverage of literary, philosophical, narrative, and legal extracts.",
-    "category": "Law Entrance",
-    "department": "law",
-    "badge": "Recommended",
-    "rating": 4.8,
-    "reviewCount": 1390,
-    "totalDuration": "38 total hours",
-    "totalLectures": 22,
-    "level": "All Levels",
-    "thumbnail": "https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=800&q=80",
-    "price": 1999,
-    "originalPrice": 5999,
-    "isFreeForMsiStudents": true,
-    "instructorId": "fac-law-shikha",
-    "instructorName": "Ms. Shikha Singh",
-    "instructorTitle": "Faculty – English & Verbal Ability",
-    "instructorAvatar": "/images/avatars/avatar-2.webp",
-    "whatYouWillLearn": [
-      "Speed reading and active passage mapping under strict time constraints",
-      "Detecting authorial tone, attitude, irony, and implicit assumptions",
-      "Contextual vocabulary derivation without dictionary memorization"
-    ],
-    "requirements": [
-      "Enrolled in CLAT / AILET entrance preparation batch"
-    ],
-    "sections": [
-      {
-        "id": "sec-eng-1",
-        "title": "Module 1: Advanced Reading Comprehension & Speed Drills",
-        "duration": "10 hours",
-        "lectures": [
-          {
-            "id": "lec-eng-1-1",
-            "title": "01. The Skim & Scan Strategy: Tracking Central Thesis in 450-Word Passages",
-            "duration": "42 mins",
-            "durationSeconds": 2520,
-            "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
-            "preview": true,
-            "summary": "Timed speed-reading drills for editorial and literary extracts.",
-            "resources": [
-              {
-                "title": "Speed_Reading_Passage_Bank.pdf",
-                "type": "pdf",
-                "size": "1.9 MB",
-                "downloadUrl": "#"
-              }
-            ]
-          }
-        ]
-      }
-    ],
-    "updatedDate": "Academic Session 2026–27",
-    "language": "English",
-    "isPublished": true
-  },
-  {
-    "id": "crs-msi-775270",
-    "slug": "supreme-court-constitutional-doctrines-case-law-2026",
-    "title": "Supreme Court Constitutional Doctrines & Case Law 2026",
-    "headline": "Landmark Judgments, Basic Structure, Privacy & Contemporary Constitutional Benches",
-    "description": "Advanced analytical module covering landmark Supreme Court constitutional rulings, collegium jurisprudence, federal relations, and seminal decisions from 1950 to 2026.",
-    "category": "Constitutional Law",
-    "department": "law",
-    "badge": "Hot & New",
-    "rating": 5,
-    "reviewCount": 950,
-    "totalDuration": "30 total hours",
-    "totalLectures": 18,
-    "level": "Advanced",
-    "thumbnail": "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=800&q=80",
-    "price": 2999,
-    "originalPrice": 9999,
-    "isFreeForMsiStudents": true,
-    "instructorId": "fac-law-ekta",
-    "instructorName": "Dr. Ekta Gahlawat",
-    "instructorTitle": "Faculty – Legal Studies, MSI Group of Institutes",
-    "instructorAvatar": "/images/avatars/avatar-2.webp",
-    "whatYouWillLearn": [
-      "In-depth breakdown of Kesavananda Bharati, Minerva Mills, and modern Basic Structure cases",
-      "Right to Privacy (Puttaswamy) and digital constitutionalism in India",
-      "Article 14 Reasonable Classification & Manifest Arbitrariness Doctrine"
-    ],
-    "requirements": [
-      "Foundational understanding of the Constitution of India"
-    ],
-    "sections": [
-      {
-        "id": "sec-const-1",
-        "title": "Module 1: Foundational Jurisprudence & Basic Structure Evolution",
-        "duration": "8 hours",
-        "lectures": [
-          {
-            "id": "lec-const-1-1",
-            "title": "01. The Basic Structure Doctrine: From Shankari Prasad to Kesavananda Bharati",
-            "duration": "50 mins",
-            "durationSeconds": 3000,
-            "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
-            "preview": true,
-            "summary": "Comprehensive historical and jurisprudential analysis of constitutional amendments.",
-            "resources": [
-              {
-                "title": "Constitutional_Doctrines_Handout.pdf",
-                "type": "pdf",
-                "size": "3.5 MB",
-                "downloadUrl": "#"
-              }
-            ]
-          }
-        ]
-      }
-    ],
-    "updatedDate": "Academic Session 2026–27",
-    "language": "English",
-    "isPublished": true
-  },
-  {
-    "id": "crs-clat-pg-mock-2027",
-    "slug": "clat-pg-mock-test-2027",
-    "title": "CLAT PG MOCK TEST 2027",
-    "headline": "All-India Benchmark Full-Length Mock Series for CLAT PG & LL.M Entrances",
-    "description": "Comprehensive full-length mock tests aligned strictly with Consortium of NLUs examination patterns, detailed answer keys, percentile rankings, and question-by-question analysis.",
-    "category": "Postgraduate",
-    "department": "law",
-    "badge": "Hot & New",
-    "rating": 4.9,
-    "reviewCount": 1100,
-    "totalDuration": "25 total hours",
-    "totalLectures": 10,
-    "level": "All Levels",
-    "thumbnail": "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=800&q=80",
-    "price": 999,
-    "originalPrice": 3999,
-    "isFreeForMsiStudents": true,
-    "instructorId": "fac-law-vikram",
-    "instructorName": "Dr. Vikramaditya Sharma",
-    "instructorTitle": "Senior Professor of Procedural Law & Judicial Studies",
-    "instructorAvatar": "/images/avatars/avatar-2.webp",
-    "whatYouWillLearn": [
-      "Real-time simulation of the 120-question CLAT PG exam format",
-      "Exhaustive coverage of Constitutional Law, Jurisprudence, IPC, Contracts, and Torts",
-      "Detailed diagnostic report with weak-area identification"
-    ],
-    "requirements": [
-      "LL.B degree or final year enrolled candidate preparing for CLAT PG / LL.M"
-    ],
-    "sections": [
-      {
-        "id": "sec-pg-1",
-        "title": "Module 1: All-India Full Length Mock Tests & Explanatory Keys",
-        "duration": "10 hours",
-        "lectures": [
-          {
-            "id": "lec-pg-1-1",
-            "title": "01. CLAT PG Mock Paper 1: Live Question-by-Question Solution & Analysis",
-            "duration": "60 mins",
-            "durationSeconds": 3600,
-            "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
-            "preview": true,
-            "summary": "Faculty walkthrough of full mock paper with rationale for every option.",
-            "resources": [
-              {
-                "title": "CLAT_PG_Mock_Paper_01_Solved.pdf",
-                "type": "pdf",
-                "size": "2.1 MB",
-                "downloadUrl": "#"
-              }
-            ]
-          }
-        ]
-      }
-    ],
-    "updatedDate": "Academic Session 2026–27",
-    "language": "English",
-    "isPublished": true
-  },
-  {
-    "id": "crs-msi-923441",
-    "slug": "mock-test",
-    "title": "Official Mock Test & Past Year Analysis",
-    "headline": "Comprehensive Judicial Practice & Model Questions",
-    "description": "Official curriculum accredited by MSI Group of Institutes with verified past year analysis and practice sessions.",
-    "category": "Judiciary",
-    "department": "law",
-    "badge": "Hot & New",
-    "rating": 5,
-    "reviewCount": 320,
-    "totalDuration": "40 hours",
-    "totalLectures": 12,
-    "level": "All Levels",
-    "thumbnail": "https://images.unsplash.com/photo-1453733197781-704944b50302?auto=format&fit=crop&w=800&q=80",
-    "price": 1499,
-    "originalPrice": 4999,
-    "isFreeForMsiStudents": true,
-    "instructorId": "fac-1795775200001",
-    "instructorName": "Ankit",
-    "instructorTitle": "Judicial Assistant & Mock Evaluator",
-    "instructorAvatar": "/images/avatars/avatar-2.webp",
-    "whatYouWillLearn": [
-      "Strategic approach to solving complex judicial entrance questions",
-      "Time management tips for multiple-choice and short-answer questions",
-      "Comprehensive analysis of recent 5-year question trends"
-    ],
-    "requirements": [
-      "Targeting Law Entrances or Judicial Services Examinations"
-    ],
-    "sections": [
-      {
-        "id": "sec-mock-1",
-        "title": "Module 1: Mock Test Series & Past Paper Solutions",
-        "duration": "15 hours",
-        "lectures": [
-          {
-            "id": "lec-mock-1-1",
-            "title": "01. Solved Model Paper 1: Discussion & Analysis",
-            "duration": "45 mins",
-            "durationSeconds": 2700,
-            "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
-            "preview": true,
-            "summary": "Video breakdown of model test paper 1 with question explanations.",
-            "resources": [
-              {
-                "title": "Model_Paper_01_Solutions.pdf",
-                "type": "pdf",
-                "size": "1.8 MB",
-                "downloadUrl": "#"
-              }
-            ]
-          }
-        ]
-      }
-    ],
-    "updatedDate": "Oct 2026",
+    "updatedDate": "Dec 2026",
     "language": "English & Bilingual Legal Notes",
-    "isPublished": true
+    "isPublished": true,
+    "showOnHomeScreenPopup": false
   }
 ]

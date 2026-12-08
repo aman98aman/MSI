@@ -52,11 +52,16 @@ import {
   CHAT_CHANNEL,
 } from '@/lib/liveStreamPeer';
 
+import { MSICourse } from '@/lib/lmsStore';
+
 interface TeacherLiveStreamStudioProps {
   isOpen: boolean;
   onClose: () => void;
   stream: 'Law' | 'JEE';
   teacherName?: string;
+  teacherId?: string;
+  teacherEmail?: string;
+  lmsCourses?: MSICourse[];
 }
 
 export default function TeacherLiveStreamStudio({
@@ -64,6 +69,9 @@ export default function TeacherLiveStreamStudio({
   onClose,
   stream,
   teacherName = 'Dr. Ekta Gahlawat',
+  teacherId = 'fac-law-ekta',
+  teacherEmail = '',
+  lmsCourses = [],
 }: TeacherLiveStreamStudioProps) {
   // Tabs: 'live' | 'videos' | 'config'
   const [activeTab, setActiveTab] = useState<'live' | 'videos' | 'config'>('live');
@@ -94,8 +102,23 @@ export default function TeacherLiveStreamStudio({
   // REAL ATTENDEES (NO DUMMY 142!)
   const [activeViewers, setActiveViewers] = useState<LiveViewerInfo[]>([]);
 
-  // TARGET ACADEMIC BATCH
-  const [targetBatch, setTargetBatch] = useState('Semester V (CLAT UG)');
+  // TARGET ACADEMIC BATCH & COURSE
+  const [targetBatch, setTargetBatch] = useState('All Enrolled Batches');
+  const [selectedCourseId, setSelectedCourseId] = useState<string>(
+    lmsCourses.length > 0 ? lmsCourses[0].id : 'all'
+  );
+
+  // CODEKAP STREAM STATE
+  const [codekapStreamId, setCodekapStreamId] = useState<string | null>(null);
+  const [codekapCredentials, setCodekapCredentials] = useState<{
+    whipUrl?: string;
+    obsServer?: string;
+    obsStreamKey?: string;
+    streamKey?: string;
+    iceServers?: any[];
+  } | null>(null);
+  const [whipStatus, setWhipStatus] = useState<'idle' | 'connecting' | 'connected' | 'error'>('idle');
+  const whipPcRef = useRef<RTCPeerConnection | null>(null);
 
   // CHAT BOX INSIDE TEACHER STUDIO (Real-time only, NO DUMMY DATA)
   const [isChatOpen, setIsChatOpen] = useState(true);
@@ -191,28 +214,32 @@ export default function TeacherLiveStreamStudio({
     };
   }, []);
 
-  // Server sync for chat, presence, and status across devices (Laptop <-> Mobile)
+  // Server sync for chat, presence, and status across devices (CodeKap + MongoDB)
   useEffect(() => {
     const syncWithServer = async () => {
       try {
-        const res = await fetch('/api/live-stream');
+        const endpoint = codekapStreamId
+          ? `/api/codekap/live?action=status&streamId=${encodeURIComponent(codekapStreamId)}`
+          : '/api/live-stream';
+        const res = await fetch(endpoint);
         if (!res.ok) return;
         const data = await res.json();
-        if (Array.isArray(data.chatMessages)) {
-          setChatMessages(data.chatMessages);
+        const sessionObj = data.session || data;
+        if (Array.isArray(sessionObj.chatMessages)) {
+          setChatMessages(sessionObj.chatMessages);
         }
-        if (Array.isArray(data.activeViewers)) {
-          setActiveViewers(data.activeViewers);
+        if (Array.isArray(sessionObj.activeViewers)) {
+          setActiveViewers(sessionObj.activeViewers);
         }
       } catch {}
     };
 
     syncWithServer();
-    const interval = setInterval(syncWithServer, 2000);
+    const interval = setInterval(syncWithServer, 2500);
     return () => clearInterval(interval);
-  }, []);
+  }, [codekapStreamId]);
 
-  // Periodic video frame capture & server sync for remote mobile viewers (NEVER BLACK SCREEN!)
+  // Periodic video frame capture & server sync for remote viewers (fallback if WHIP/HLS buffers)
   useEffect(() => {
     if (!facultyMediaStream || streamState !== 'live') return;
 
@@ -231,19 +258,26 @@ export default function TeacherLiveStreamStudio({
       if (videoEl.readyState >= 2 && ctx) {
         ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
         const dataUrl = canvas.toDataURL('image/jpeg', 0.55);
+        if (codekapStreamId) {
+          fetch('/api/codekap/live', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'push-frame', streamId: codekapStreamId, frame: dataUrl }),
+          }).catch(() => {});
+        }
         fetch('/api/live-stream', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ action: 'push-frame', frame: dataUrl }),
         }).catch(() => {});
       }
-    }, 800);
+    }, 900);
 
     return () => {
       clearInterval(frameInterval);
       videoEl.srcObject = null;
     };
-  }, [facultyMediaStream, streamState]);
+  }, [facultyMediaStream, streamState, codekapStreamId]);
 
   // Timer counter when live
   useEffect(() => {
@@ -260,11 +294,17 @@ export default function TeacherLiveStreamStudio({
     };
   }, [streamState]);
 
-  // Clean up media tracks on unmount or close
+  // Clean up media tracks & WHIP connection on unmount
   useEffect(() => {
     return () => {
       if (facultyMediaStream) {
         facultyMediaStream.getTracks().forEach((track) => track.stop());
+      }
+      if (whipPcRef.current) {
+        try {
+          whipPcRef.current.close();
+        } catch {}
+        whipPcRef.current = null;
       }
     };
   }, [facultyMediaStream]);
@@ -323,46 +363,199 @@ export default function TeacherLiveStreamStudio({
     }
   };
 
-  // Start Faculty Camera Broadcast
-  const handleStartCamera = async () => {
+  // Publish MediaStream to CodeKap WHIP endpoint (WebRTC)
+  const publishStreamToCodeKapWhip = async (
+    streamToPublish: MediaStream,
+    whipUrl: string,
+    iceServers?: any[]
+  ) => {
     try {
-      if (facultyMediaStream) {
-        facultyMediaStream.getTracks().forEach((t) => t.stop());
+      setWhipStatus('connecting');
+      if (whipPcRef.current) {
+        try {
+          whipPcRef.current.close();
+        } catch {}
+        whipPcRef.current = null;
       }
-      const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-      setFacultyMediaStream(stream);
-      setStreamSource('camera');
-      setStreamState('live');
-      setStatusMessage('Live broadcast active: Faculty Webcam & Audio streaming via WebRTC.');
-      broadcastEvent('STREAM_STARTED');
+
+      const pc = new RTCPeerConnection({
+        iceServers:
+          Array.isArray(iceServers) && iceServers.length > 0
+            ? iceServers
+            : [{ urls: 'stun:stun.l.google.com:19302' }],
+      });
+      whipPcRef.current = pc;
+
+      streamToPublish.getTracks().forEach((track) => {
+        pc.addTrack(track, streamToPublish);
+      });
+
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+
+      // Wait briefly for ICE gathering so SDP has candidates
+      await new Promise<void>((resolve) => {
+        if (pc.iceGatheringState === 'complete') {
+          resolve();
+          return;
+        }
+        const timer = setTimeout(resolve, 1500);
+        pc.onicegatheringstatechange = () => {
+          if (pc.iceGatheringState === 'complete') {
+            clearTimeout(timer);
+            resolve();
+          }
+        };
+      });
+
+      const localSdp = pc.localDescription?.sdp || offer.sdp;
+      const res = await fetch(whipUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/sdp',
+        },
+        body: localSdp,
+      });
+
+      if (!res.ok) {
+        const errText = await res.text().catch(() => '');
+        throw new Error(`WHIP ingest failed (${res.status}): ${errText}`);
+      }
+
+      const answerSdp = await res.text();
+      await pc.setRemoteDescription(new RTCSessionDescription({ type: 'answer', sdp: answerSdp }));
+      setWhipStatus('connected');
     } catch (err: any) {
-      console.warn('Physical camera unavailable:', err.message);
-      setStreamSource('hall');
-      setStreamState('live');
-      setStatusMessage('Live stream started in Interactive Masterclass Hall mode.');
-      broadcastEvent('STREAM_STARTED');
+      console.warn('[CodeKap WHIP] Error:', err);
+      setWhipStatus('error');
     }
   };
 
-  // Start Screen Sharing Broadcast
-  const handleStartScreenShare = async () => {
+  // Initialize CodeKap Live Session on server & return credentials
+  const ensureCodeKapSession = async (): Promise<{
+    streamId: string;
+    whipUrl?: string;
+    iceServers?: any[];
+  } | null> => {
+    if (codekapStreamId && codekapCredentials?.whipUrl) {
+      return {
+        streamId: codekapStreamId,
+        whipUrl: codekapCredentials.whipUrl,
+        iceServers: codekapCredentials.iceServers,
+      };
+    }
+
+    const selectedCourse = lmsCourses.find((c) => c.id === selectedCourseId);
+    const resolvedCourseTitle = selectedCourse?.title || targetBatch || 'All Enrolled Batches';
+
+    const res = await fetch('/api/codekap/live', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'create-and-start',
+        title: streamTitle,
+        description: `Live lecture by ${teacherName} for ${resolvedCourseTitle}`,
+        courseId: selectedCourseId || 'all',
+        courseTitle: resolvedCourseTitle,
+        targetBatch,
+        teacherId,
+        teacherName,
+        teacherEmail,
+      }),
+    });
+
+    const data = await res.json();
+    if (!res.ok || !data.success || !data.session?.streamId) {
+      throw new Error(data?.message || 'Failed to create CodeKap live stream');
+    }
+
+    const sid = data.session.streamId as string;
+    const creds = data.credentials || {};
+    setCodekapStreamId(sid);
+    setActiveVideoId(sid);
+    setCodekapCredentials({
+      whipUrl: creds.whipUrl,
+      obsServer: creds.obsConfig?.server || creds.rtmpIngestUrl,
+      obsStreamKey: creds.obsConfig?.streamKey || creds.streamKey,
+      streamKey: creds.streamKey,
+      iceServers: creds.iceServers,
+    });
+
+    const joinLink = `${window.location.origin}/live-stream?streamId=${encodeURIComponent(sid)}&title=${encodeURIComponent(streamTitle)}&role=student`;
+    setStreamUrl(joinLink);
+
+    return {
+      streamId: sid,
+      whipUrl: creds.whipUrl,
+      iceServers: creds.iceServers,
+    };
+  };
+
+  // Start Faculty Camera Broadcast (CodeKap WHIP)
+  const handleStartCamera = async () => {
+    setIsStartingStream(true);
     try {
       if (facultyMediaStream) {
         facultyMediaStream.getTracks().forEach((t) => t.stop());
       }
-      const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
-      setFacultyMediaStream(stream);
-      setStreamSource('screen');
-      setStreamState('live');
-      setStatusMessage('Live broadcast sharing screen & presentation slides.');
-      broadcastEvent('STREAM_STARTED');
+      const media = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+      setFacultyMediaStream(media);
+      setStreamSource('camera');
 
-      stream.getVideoTracks()[0].onended = () => {
+      const sessionInfo = await ensureCodeKapSession();
+      if (sessionInfo?.whipUrl) {
+        await publishStreamToCodeKapWhip(media, sessionInfo.whipUrl, sessionInfo.iceServers);
+      }
+
+      setStreamState('live');
+      setStatusMessage('Live broadcast active on CodeKap Stream! Registered students can join now.');
+      await broadcastEvent('STREAM_STARTED', sessionInfo?.streamId);
+    } catch (err: any) {
+      console.warn('Camera / CodeKap start error:', err.message);
+      setStreamSource('hall');
+      try {
+        const sessionInfo = await ensureCodeKapSession();
+        setStreamState('live');
+        setStatusMessage(
+          `CodeKap Live Room started (${err.message || 'Camera unavailable'}). Use OBS RTMP credentials or share screen.`
+        );
+        await broadcastEvent('STREAM_STARTED', sessionInfo?.streamId);
+      } catch (apiErr: any) {
+        setStatusMessage(`Error: ${apiErr.message}`);
+      }
+    } finally {
+      setIsStartingStream(false);
+    }
+  };
+
+  // Start Screen Sharing Broadcast (CodeKap WHIP)
+  const handleStartScreenShare = async () => {
+    setIsStartingStream(true);
+    try {
+      if (facultyMediaStream) {
+        facultyMediaStream.getTracks().forEach((t) => t.stop());
+      }
+      const media = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+      setFacultyMediaStream(media);
+      setStreamSource('screen');
+
+      const sessionInfo = await ensureCodeKapSession();
+      if (sessionInfo?.whipUrl) {
+        await publishStreamToCodeKapWhip(media, sessionInfo.whipUrl, sessionInfo.iceServers);
+      }
+
+      setStreamState('live');
+      setStatusMessage('Live screen & presentation broadcast active on CodeKap Stream!');
+      await broadcastEvent('STREAM_STARTED', sessionInfo?.streamId);
+
+      media.getVideoTracks()[0].onended = () => {
         setFacultyMediaStream(null);
         setStreamSource('hall');
       };
     } catch (err: any) {
-      console.log('Screen share cancelled', err);
+      console.log('Screen share cancelled or failed:', err);
+    } finally {
+      setIsStartingStream(false);
     }
   };
 
@@ -392,41 +585,24 @@ export default function TeacherLiveStreamStudio({
     }
   };
 
-  // Start / Initialize Stream on Bunny.net
+  // Start / Initialize Stream on CodeKap
   const handleStartLiveStream = async () => {
     setIsStartingStream(true);
     setStatusMessage(null);
     try {
-      const res = await fetch('/api/bunny/stream', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'create',
-          title: streamTitle,
-          libraryId,
-          apiKey,
-          cdnHostname,
-        }),
-      });
-
-      const data = await res.json();
-      if (data.success && data.video?.guid) {
-        setActiveVideoId(data.video.guid);
-        const joinLink = `${window.location.origin}/live-stream?videoId=${data.video.guid}&lib=${libraryId}&title=${encodeURIComponent(streamTitle)}&role=student`;
-        setStreamUrl(joinLink);
-        setStreamState('live');
-        setStatusMessage('Live Stream broadcast initialized on Bunny.net Edge Stream!');
-        broadcastEvent('STREAM_STARTED');
-        loadVideos();
-      } else {
-        const demoGuid = 'demo-stream-' + Date.now();
-        setActiveVideoId(demoGuid);
-        const joinLink = `${window.location.origin}/live-stream?videoId=${demoGuid}&lib=${libraryId || '389201'}&title=${encodeURIComponent(streamTitle)}&role=student`;
-        setStreamUrl(joinLink);
-        setStreamState('live');
-        setStatusMessage('Live stream broadcast active and ready for student cohort.');
-        broadcastEvent('STREAM_STARTED');
+      const sessionInfo = await ensureCodeKapSession();
+      if (facultyMediaStream && sessionInfo?.whipUrl) {
+        await publishStreamToCodeKapWhip(
+          facultyMediaStream,
+          sessionInfo.whipUrl,
+          sessionInfo.iceServers
+        );
       }
+      setStreamState('live');
+      setStatusMessage(
+        'Live Class initialized on CodeKap Stream! Registered students have been notified.'
+      );
+      await broadcastEvent('STREAM_STARTED', sessionInfo?.streamId);
     } catch (err: any) {
       setStatusMessage(`Error: ${err.message}`);
     } finally {
@@ -434,52 +610,81 @@ export default function TeacherLiveStreamStudio({
     }
   };
 
-  // END STREAM HANDLER ("isko end karo" + SAVE RECORDED VOD)
-  const handleEndLiveStream = () => {
+  // END STREAM HANDLER
+  const handleEndLiveStream = async () => {
     if (facultyMediaStream) {
       facultyMediaStream.getTracks().forEach((track) => track.stop());
       setFacultyMediaStream(null);
     }
+    if (whipPcRef.current) {
+      try {
+        whipPcRef.current.close();
+      } catch {}
+      whipPcRef.current = null;
+    }
+    setWhipStatus('idle');
+
+    if (codekapStreamId) {
+      try {
+        await fetch('/api/codekap/live', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'end',
+            streamId: codekapStreamId,
+          }),
+        });
+      } catch {}
+    }
+
+    const selectedCourse = lmsCourses.find((c) => c.id === selectedCourseId);
 
     // Save recorded lecture video into VOD repository for enrolled students
     saveRecordedLecture({
-      id: 'rec-' + Date.now(),
+      id: codekapStreamId || 'rec-' + Date.now(),
       title: streamTitle,
       faculty: teacherName,
       duration: formatDuration(durationSeconds || 1122),
       date: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }),
-      videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+      videoUrl: '',
       thumbnail: '/images/courses/english.jpg',
-      courseCode: 'MSI/LEGSTUDIES-/01',
-      subject: 'Constitutional Law & Landmark SC Jurisprudence',
-      topics: ['Ratio Decidendi', 'Article 21 Procedure', 'Landmark Precedents'],
+      courseCode: selectedCourse?.id || 'MSI/LEGSTUDIES-/01',
+      subject: selectedCourse?.title || streamTitle,
+      topics: ['Live Class Recording', 'CodeKap Stream'],
     });
 
     setStreamState('ended');
     setShowEndModal(false);
-    broadcastEvent('STREAM_ENDED');
-    setStatusMessage('Live stream ended. Lecture recording has been archived and sent to enrolled students as VOD.');
+    await broadcastEvent('STREAM_ENDED', codekapStreamId || undefined);
+    setCodekapStreamId(null);
+    setCodekapCredentials(null);
+    setStatusMessage('Live stream ended on CodeKap. Lecture session has been concluded.');
   };
 
   // Restart / Resume Stream
-  const handleRestartStream = () => {
-    setStreamState('live');
+  const handleRestartStream = async () => {
+    setCodekapStreamId(null);
+    setCodekapCredentials(null);
     setDurationSeconds(0);
-    broadcastEvent('STREAM_STARTED');
-    setStatusMessage('Live stream session restarted.');
+    await handleStartLiveStream();
   };
 
-  const broadcastEvent = async (type: 'STREAM_STARTED' | 'STREAM_ENDED') => {
+  const broadcastEvent = async (type: 'STREAM_STARTED' | 'STREAM_ENDED', sid?: string) => {
     try {
+      const effectiveSid = sid || codekapStreamId || activeVideoId || '';
+      const selectedCourse = lmsCourses.find((c) => c.id === selectedCourseId);
       const payload = {
         type,
         isLive: type === 'STREAM_STARTED',
-        courseId: 'MSI/LEGSTUDIES-/01',
-        courseTitle: streamTitle,
+        streamId: effectiveSid,
+        courseId: selectedCourseId || 'all',
+        courseTitle: selectedCourse?.title || streamTitle,
         targetBatch,
-        teacherName: teacherName || 'Dr. Ekta Gahlawat',
+        teacherName: teacherName || 'MSI Faculty',
         timestamp: Date.now(),
-        joinUrl: `/live-stream?title=${encodeURIComponent(streamTitle)}&lib=${libraryId || '389201'}&role=student`,
+        joinUrl: effectiveSid
+          ? `/live-stream?streamId=${encodeURIComponent(effectiveSid)}&title=${encodeURIComponent(streamTitle)}&role=student`
+          : `/live-stream?title=${encodeURIComponent(streamTitle)}&role=student`,
       };
       const bc = new BroadcastChannel('msi_live_stream_channel');
       bc.postMessage(payload);
@@ -493,16 +698,16 @@ export default function TeacherLiveStreamStudio({
         }
       }
 
-      // Synchronize with Next.js server so all mobile and remote devices receive it
+      // Also keep legacy /api/live-stream in sync
       await fetch('/api/live-stream', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           action: type === 'STREAM_STARTED' ? 'start' : 'end',
           streamTitle,
-          teacherName: teacherName || 'Dr. Ekta Gahlawat',
+          teacherName: teacherName || 'MSI Faculty',
           targetBatch,
-          courseId: 'MSI/LEGSTUDIES-/01',
+          courseId: selectedCourseId || 'all',
         }),
       });
     } catch {}
@@ -535,11 +740,13 @@ export default function TeacherLiveStreamStudio({
 
     // Post to server for mobile and cross-network students
     try {
-      const res = await fetch('/api/live-stream', {
+      const endpoint = codekapStreamId ? '/api/codekap/live' : '/api/live-stream';
+      const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           action: 'send-chat',
+          streamId: codekapStreamId,
           sender: `${teacherName} (Faculty)`,
           text: textToSend,
           isTeacher: true,
@@ -563,10 +770,11 @@ export default function TeacherLiveStreamStudio({
     } catch {}
 
     try {
-      await fetch('/api/live-stream', {
+      const endpoint = codekapStreamId ? '/api/codekap/live' : '/api/live-stream';
+      await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'delete-chat', id: msgId }),
+        body: JSON.stringify({ action: 'delete-chat', streamId: codekapStreamId, id: msgId }),
       });
     } catch {}
   };
@@ -655,8 +863,13 @@ export default function TeacherLiveStreamStudio({
             <div>
               <div className="flex items-center space-x-2">
                 <span className="text-[10px] font-mono uppercase tracking-widest text-[#EFC988] font-bold">
-                  Bunny.net Stream Engine + Real-Time WebRTC
+                  CodeKap Stream Engine • Live Classroom
                 </span>
+                {whipStatus === 'connected' && (
+                  <span className="text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full border border-emerald-500/30 font-bold">
+                    WHIP HD Connected
+                  </span>
+                )}
                 {streamState === 'live' ? (
                   <span className="text-[10px] bg-rose-500/20 text-rose-300 px-2 py-0.5 rounded-full border border-rose-500/30 font-bold animate-pulse">
                     ● ON AIR
@@ -837,7 +1050,7 @@ export default function TeacherLiveStreamStudio({
                     <div className="relative">
                       <BunnyPlayer
                         mediaStream={facultyMediaStream}
-                        videoId={activeVideoId || undefined}
+                        videoId={codekapStreamId ? undefined : (activeVideoId || undefined)}
                         libraryId={libraryId || '389201'}
                         title={streamTitle}
                         isLive={true}
@@ -906,16 +1119,24 @@ export default function TeacherLiveStreamStudio({
                     </div>
                     <div>
                       <label className="text-xs font-bold text-[#10233F] block">
-                        Target Academic Cohort / Batch:
+                        Target Course / Registered Students:
                       </label>
                       <select
-                        value={targetBatch}
-                        onChange={(e) => setTargetBatch(e.target.value)}
+                        value={selectedCourseId}
+                        onChange={(e) => {
+                          const cid = e.target.value;
+                          setSelectedCourseId(cid);
+                          const c = lmsCourses.find((item) => item.id === cid);
+                          setTargetBatch(c ? c.title : 'All Enrolled Batches');
+                        }}
                         className="w-full mt-1 px-3.5 py-1.5 rounded-xl bg-white border border-[#E8DCCB] text-xs font-bold text-[#89190E] focus:outline-none focus:ring-1 focus:ring-[#89190E] cursor-pointer"
                       >
-                        <option value="Semester V (CLAT UG)">Semester V (CLAT UG & Judiciary Cohort)</option>
-                        <option value="Semester III (Constitutional Law)">Semester III (Constitutional Law)</option>
-                        <option value="All Enrolled Batches">All Enrolled Student Cohorts (Institute Broadcast)</option>
+                        <option value="all">All Enrolled Batches (Open to All MSI Students)</option>
+                        {lmsCourses.map((crs) => (
+                          <option key={crs.id} value={crs.id}>
+                            {crs.title}
+                          </option>
+                        ))}
                       </select>
                     </div>
                   </div>
@@ -992,11 +1213,66 @@ export default function TeacherLiveStreamStudio({
                           className="px-4 py-2 rounded-xl bg-[#89190E] hover:bg-[#65130D] disabled:opacity-50 text-white text-xs font-bold flex items-center space-x-2 transition-all shadow-md cursor-pointer"
                         >
                           <Radio className="w-4 h-4 text-[#EFC988]" />
-                          <span>{isStartingStream ? 'Connecting Bunny...' : 'Start Live Broadcast'}</span>
+                          <span>{isStartingStream ? 'Starting CodeKap Live...' : 'Go Live (CodeKap)'}</span>
                         </button>
                       )}
                     </div>
                   </div>
+
+                  {/* CodeKap Live Credentials & Student Join Link */}
+                  {codekapStreamId && (
+                    <div className="pt-3 mt-2 border-t border-[#E8DCCB] space-y-2 text-[11px]">
+                      <div className="flex flex-wrap items-center justify-between gap-2 bg-white px-3 py-2 rounded-xl border border-[#E8DCCB]">
+                        <div className="truncate flex-1">
+                          <span className="font-bold text-[#10233F] mr-1.5">Student Join Link:</span>
+                          <span className="font-mono text-[#89190E]">{streamUrl}</span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => copyToClipboard(streamUrl, 'link')}
+                          className="px-2.5 py-1 rounded-lg bg-[#10233F] text-white font-bold flex items-center gap-1 cursor-pointer shrink-0"
+                        >
+                          {copiedLink ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+                          <span>{copiedLink ? 'Copied' : 'Copy Link'}</span>
+                        </button>
+                      </div>
+
+                      {codekapCredentials?.obsServer && (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          <div className="bg-white px-3 py-2 rounded-xl border border-[#E8DCCB] flex items-center justify-between gap-2">
+                            <div className="truncate">
+                              <span className="text-[10px] text-gray-500 block">OBS RTMP Server</span>
+                              <span className="font-mono text-[10px] text-[#10233F]">{codekapCredentials.obsServer}</span>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => copyToClipboard(codekapCredentials.obsServer || '', 'embed')}
+                              className="p-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-[#10233F] cursor-pointer"
+                              title="Copy RTMP Server"
+                            >
+                              <Copy className="w-3 h-3" />
+                            </button>
+                          </div>
+                          <div className="bg-white px-3 py-2 rounded-xl border border-[#E8DCCB] flex items-center justify-between gap-2">
+                            <div className="truncate">
+                              <span className="text-[10px] text-gray-500 block">OBS Stream Key</span>
+                              <span className="font-mono text-[10px] text-[#10233F]">
+                                {(codekapCredentials.obsStreamKey || '').slice(0, 28)}...
+                              </span>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => copyToClipboard(codekapCredentials.obsStreamKey || '', 'embed')}
+                              className="p-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-[#10233F] cursor-pointer"
+                              title="Copy Stream Key"
+                            >
+                              <Copy className="w-3 h-3" />
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -1102,7 +1378,7 @@ export default function TeacherLiveStreamStudio({
               <div className="p-5 rounded-2xl bg-[#FFF9EF] border border-[#E8DCCB] space-y-3">
                 <div className="flex items-center space-x-2 text-[#89190E] font-bold text-xs">
                   <Upload className="w-4 h-4" />
-                  <span>Import External Video to Bunny Stream via URL Fetch API</span>
+                  <span>Import External Video to Stream Library via URL Fetch API</span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
@@ -1148,7 +1424,7 @@ export default function TeacherLiveStreamStudio({
                 {videos.length === 0 ? (
                   <div className="p-8 text-center text-gray-400 space-y-2">
                     <Video className="w-8 h-8 text-gray-300 mx-auto" />
-                    <p className="text-xs">No videos found in this Bunny Stream Library.</p>
+                    <p className="text-xs">No videos found in this Stream Library.</p>
                     <p className="text-[11px] text-gray-400">
                       Use the broadcast studio above or the import form to add lectures to your video library.
                     </p>
@@ -1224,7 +1500,7 @@ export default function TeacherLiveStreamStudio({
                 <div className="flex items-center space-x-2 text-[#89190E]">
                   <Shield className="w-5 h-5" />
                   <h3 className="font-serif text-base font-bold text-[#10233F]">
-                    Bunny.net Stream API Settings
+                    CodeKap Stream API Settings
                   </h3>
                 </div>
                 <p className="text-xs text-[#526174]">

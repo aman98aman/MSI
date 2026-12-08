@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   FolderOpen,
   Video,
@@ -24,8 +24,10 @@ interface TeacherContentTabProps {
   courses: TeacherCourse[];
   lmsCourses?: MSICourse[];
   stream: 'Law' | 'JEE';
+  teacherId?: string;
   onTogglePublish: (contentId: string) => void;
   onOpenLectureModal?: (course: MSICourse) => void;
+  onOpenUploadNotes?: () => void;
 }
 
 export default function TeacherContentTab({
@@ -33,13 +35,68 @@ export default function TeacherContentTab({
   courses,
   lmsCourses = [],
   stream,
+  teacherId,
   onTogglePublish,
   onOpenLectureModal,
+  onOpenUploadNotes,
 }: TeacherContentTabProps) {
   const [selectedCategory, setSelectedCategory] = useState<
     'All' | 'Video' | 'Notes' | 'PYQ' | 'Assignment' | 'Reference'
   >('All');
   const [selectedCourseFilter, setSelectedCourseFilter] = useState<string>('All');
+  const [serverNotes, setServerNotes] = useState<any[]>([]);
+
+  const loadServerNotes = async () => {
+    try {
+      const url = teacherId
+        ? `/api/lms/notes?teacherId=${encodeURIComponent(teacherId)}`
+        : '/api/lms/notes';
+      const res = await fetch(url, { cache: 'no-store' });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.success && Array.isArray(data.notes)) {
+          setServerNotes(data.notes);
+        }
+      }
+    } catch {}
+  };
+
+  useEffect(() => {
+    loadServerNotes();
+  }, [teacherId]);
+
+  const handleToggleNotePublish = async (noteId: string, currentState: boolean) => {
+    try {
+      const res = await fetch('/api/lms/notes', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: noteId, isPublished: !currentState }),
+      });
+      if (res.ok) {
+        setServerNotes((prev) =>
+          prev.map((n) => (n.id === noteId ? { ...n, isPublished: !currentState } : n))
+        );
+      }
+    } catch {}
+  };
+
+  // Convert real uploaded PDF notes from MongoDB into content items
+  const dynamicNotesItems: (TeacherContentItem & { isServerNote?: boolean; pdfPath?: string })[] =
+    serverNotes.map((n) => ({
+      id: n.id,
+      title: n.title,
+      courseCode: (n.courseName || n.courseId || 'MSI').split(':')[0].trim().slice(0, 22),
+      category: 'Notes' as const,
+      uploadDate: n.createdAt
+        ? new Date(n.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+        : 'Published',
+      sizeOrDuration: n.pdfOriginalName || 'PDF Document',
+      downloadCount: 0,
+      isPublished: Boolean(n.isPublished),
+      stream: 'Law' as const,
+      isServerNote: true,
+      pdfPath: n.pdfPath,
+    }));
 
   // Also convert LMS lectures to content items
   const dynamicLmsLectures: TeacherContentItem[] = lmsCourses.flatMap((crs) => {
@@ -57,7 +114,11 @@ export default function TeacherContentTab({
     }));
   });
 
-  const allCombinedContent = [...dynamicLmsLectures, ...content];
+  const allCombinedContent: (TeacherContentItem & { isServerNote?: boolean; pdfPath?: string })[] = [
+    ...dynamicNotesItems,
+    ...dynamicLmsLectures,
+    ...content,
+  ];
 
   const filteredContent = allCombinedContent.filter((item) => {
     if (selectedCategory !== 'All' && item.category !== selectedCategory) return false;
@@ -82,7 +143,17 @@ export default function TeacherContentTab({
             </p>
           </div>
 
-          <div className="flex items-center space-x-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {onOpenUploadNotes && (
+              <button
+                onClick={onOpenUploadNotes}
+                className="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center space-x-1.5 shadow-md transition-all cursor-pointer"
+              >
+                <UploadCloud className="w-4 h-4" />
+                <span>+ Upload PDF Notes</span>
+              </button>
+            )}
+
             <button
               onClick={() => {
                 if (lmsCourses.length > 0 && onOpenLectureModal) {
@@ -210,7 +281,11 @@ export default function TeacherContentTab({
                   {/* Publish / Unpublish Toggle Action */}
                   <td className="p-3 text-right">
                     <button
-                      onClick={() => onTogglePublish(item.id)}
+                      onClick={() =>
+                        item.isServerNote
+                          ? handleToggleNotePublish(item.id, item.isPublished)
+                          : onTogglePublish(item.id)
+                      }
                       className={`inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                         item.isPublished
                           ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/20'

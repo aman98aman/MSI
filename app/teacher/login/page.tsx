@@ -97,18 +97,7 @@ export default function TeacherLoginPage() {
         cleanPassLower === 'msi@superadmin' ||
         cleanPassLower === 'harshit@reception';
 
-      // 1. Check if teacher was deleted
-      const deletedIds = getDeletedTeacherIds();
-      if (
-        deletedIds.includes(cleanInput) ||
-        (cleanPhone.length >= 10 && deletedIds.includes(cleanPhone))
-      ) {
-        setIsLoading(false);
-        setErrorMessage('This faculty account has been permanently removed by Administration. Login access is revoked.');
-        return;
-      }
-
-      // 2. Primary: Server-side Authentication against data/teachers.json
+      // 1. Primary: Server-side Authentication against MongoDB Atlas & data/teachers.json
       try {
         const authRes = await fetch('/api/teacher/auth', {
           method: 'POST',

@@ -54,51 +54,51 @@ import {
 export default function TeacherDashboardPage() {
   const router = useRouter();
 
-  // Active Teacher Profile (Initializes directly from active session to prevent wrong faculty flash)
-  const [activeTeacher, setActiveTeacher] = useState<TeacherProfile>(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        const rawUser = localStorage.getItem('msi_teacher_user');
-        if (rawUser) {
-          const u = JSON.parse(rawUser);
-          if (u && (u.name || u.email || u.id)) {
-            return {
-              id: u.id || 'fac-active',
-              name: u.name || 'Faculty Jurist',
-              title: u.designation || 'Professor of Law & Faculty Jurist',
-              department: u.department || 'School of Law & Judicial Studies',
-              email: u.email || '',
-              phone: u.phone || '+91 98000 00000',
-              avatarUrl: u.avatarUrl || '/images/avatars/avatar-2.webp',
-              stream: (u.stream as 'Law' | 'JEE') || 'Law',
-              cabin: 'Academic Block A, Jurists Chamber #104',
-              assignedCourseCodes: u.assignedCourseIds || [],
-              assignedSubjects: [u.specialization || 'Law & Judicial Studies'],
-            };
-          }
-        }
-        const sName = localStorage.getItem('msi_active_teacher_name');
-        const sEmail = localStorage.getItem('msi_active_teacher_email');
-        const sId = localStorage.getItem('msi_active_teacher_id');
-        if (sName || sEmail || sId) {
-          return {
-            id: sId || 'fac-active',
-            name: sName || 'Faculty Jurist',
-            title: 'Professor of Law & Faculty Jurist',
-            department: 'School of Law & Judicial Studies',
-            email: sEmail || '',
-            phone: localStorage.getItem('msi_active_teacher_phone') || '+91 98000 00000',
-            avatarUrl: '/images/avatars/avatar-2.webp',
-            stream: (localStorage.getItem('msi_active_teacher_stream') as 'Law' | 'JEE') || 'Law',
+  // Active Teacher Profile (Hydrated safely in useEffect to avoid SSR/client hydration mismatch)
+  const [activeTeacher, setActiveTeacher] = useState<TeacherProfile>(TEACHER_PROFILES[0]);
+
+  useEffect(() => {
+    try {
+      const rawUser = localStorage.getItem('msi_teacher_user');
+      if (rawUser) {
+        const u = JSON.parse(rawUser);
+        if (u && (u.name || u.email || u.id)) {
+          setActiveTeacher({
+            id: u.id || 'fac-active',
+            name: u.name || 'Faculty Jurist',
+            title: u.designation || 'Professor of Law & Faculty Jurist',
+            department: u.department || 'School of Law & Judicial Studies',
+            email: u.email || '',
+            phone: u.phone || '+91 98000 00000',
+            avatarUrl: u.avatarUrl || '/images/avatars/avatar-2.webp',
+            stream: (u.stream as 'Law' | 'JEE') || 'Law',
             cabin: 'Academic Block A, Jurists Chamber #104',
-            assignedCourseCodes: [],
-            assignedSubjects: ['Constitutional Law & Judicial Studies'],
-          };
+            assignedCourseCodes: u.assignedCourseIds || [],
+            assignedSubjects: [u.specialization || 'Law & Judicial Studies'],
+          });
+          return;
         }
-      } catch (_) {}
-    }
-    return TEACHER_PROFILES[0];
-  });
+      }
+      const sName = localStorage.getItem('msi_active_teacher_name');
+      const sEmail = localStorage.getItem('msi_active_teacher_email');
+      const sId = localStorage.getItem('msi_active_teacher_id');
+      if (sName || sEmail || sId) {
+        setActiveTeacher({
+          id: sId || 'fac-active',
+          name: sName || 'Faculty Jurist',
+          title: 'Professor of Law & Faculty Jurist',
+          department: 'School of Law & Judicial Studies',
+          email: sEmail || '',
+          phone: localStorage.getItem('msi_active_teacher_phone') || '+91 98000 00000',
+          avatarUrl: '/images/avatars/avatar-2.webp',
+          stream: (localStorage.getItem('msi_active_teacher_stream') as 'Law' | 'JEE') || 'Law',
+          cabin: 'Academic Block A, Jurists Chamber #104',
+          assignedCourseCodes: [],
+          assignedSubjects: ['Constitutional Law & Judicial Studies'],
+        });
+      }
+    } catch (_) {}
+  }, []);
   const [activeTab, setActiveTab] = useState<TeacherModuleTab>('dashboard');
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
@@ -627,8 +627,10 @@ export default function TeacherDashboardPage() {
               courses={filteredCourses}
               lmsCourses={lmsCourses}
               stream={activeTeacher.stream}
+              teacherId={activeTeacher.id}
               onTogglePublish={handleTogglePublish}
               onOpenLectureModal={(crs) => setSelectedCourseForLectures(crs)}
+              onOpenUploadNotes={() => setActiveTab('notes')}
             />
           )}
 
@@ -661,8 +663,12 @@ export default function TeacherDashboardPage() {
             <TeacherClassesTab
               schedules={filteredSchedules}
               courses={filteredCourses}
+              lmsCourses={lmsCourses}
               students={filteredStudents}
               stream={activeTeacher.stream}
+              teacherId={activeTeacher.id}
+              teacherName={activeTeacher.name}
+              teacherEmail={activeTeacher.email}
               onOpenScheduleClass={() => setIsScheduleClassOpen(true)}
               onLaunchAttendance={(session) => setActiveAttendanceSession(session)}
             />

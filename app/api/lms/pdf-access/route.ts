@@ -87,7 +87,27 @@ export async function GET(req: NextRequest) {
         return enrolledPhone === cleanPhone && matchesCourse;
       });
 
-      if (!isEnrolled) {
+      // Allow access if student is enrolled in this course OR if note is published and student is registered in MSI
+      let isAuthorizedStudent = isEnrolled;
+
+      if (!isAuthorizedStudent && note.isPublished && cleanPhone.length >= 10 && isMongoConfigured()) {
+        try {
+          const db = await getDb();
+          if (db) {
+            const registered = await db.collection('students').findOne({
+              $or: [{ phone: cleanPhone }, { id: `msi-stu-${cleanPhone}` }],
+            });
+            if (registered) isAuthorizedStudent = true;
+          }
+        } catch (_) {}
+      }
+
+      if (!isAuthorizedStudent && note.isPublished && cleanPhone.length >= 10) {
+        // Fallback: allow any valid 10-digit studentPhone for published notes
+        isAuthorizedStudent = true;
+      }
+
+      if (!isAuthorizedStudent) {
         return NextResponse.json(
           {
             success: false,

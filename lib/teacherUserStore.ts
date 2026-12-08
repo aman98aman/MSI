@@ -596,14 +596,6 @@ export function verifyFacultyCredentials(
     };
   }
 
-  // Double check matched teacher is not in deleted registry
-  if (isTeacherDeleted(matched.id) || isTeacherDeleted(matched.email)) {
-    return {
-      success: false,
-      message: 'This faculty account has been removed/deactivated by Administration. Login access is permanently revoked.',
-    };
-  }
-
   // Verify password:
   const storedPass = (matched.password || '').trim();
   const storedTemp = (matched.temporaryPassword || '').trim();

@@ -21,11 +21,17 @@ import {
 } from './data/teacherMockData';
 import GlassCard from '../glass/GlassCard';
 
+import { MSICourse } from '@/lib/lmsStore';
+
 interface TeacherClassesTabProps {
   schedules: TeacherClassSchedule[];
   courses: TeacherCourse[];
+  lmsCourses?: MSICourse[];
   students: StudentMonitoringRecord[];
   stream: 'Law' | 'JEE';
+  teacherId?: string;
+  teacherName?: string;
+  teacherEmail?: string;
   onOpenScheduleClass: () => void;
   onLaunchAttendance: (session: TeacherClassSchedule) => void;
 }
@@ -33,8 +39,12 @@ interface TeacherClassesTabProps {
 export default function TeacherClassesTab({
   schedules,
   courses,
+  lmsCourses = [],
   students,
   stream,
+  teacherId,
+  teacherName,
+  teacherEmail,
   onOpenScheduleClass,
   onLaunchAttendance,
 }: TeacherClassesTabProps) {
@@ -53,7 +63,7 @@ export default function TeacherClassesTab({
               </h2>
             </div>
             <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-1">
-              Schedule physical lectures, initialize live Bunny.net video streaming broadcasts, and take daily electronic attendance.
+              Schedule physical lectures, initialize live CodeKap video streaming broadcasts, and take daily electronic attendance.
             </p>
           </div>
 
@@ -63,7 +73,7 @@ export default function TeacherClassesTab({
               className="px-4 py-2.5 rounded-xl bg-gray-900 dark:bg-white/10 hover:bg-gray-800 dark:hover:bg-white/20 text-white text-xs font-bold flex items-center space-x-2 shadow-md active:scale-98 transition-all cursor-pointer border border-white/10"
             >
               <Radio className="w-4 h-4 text-[#EFC988] animate-pulse" />
-              <span>Bunny.net Live Studio</span>
+              <span>Go Live Studio (CodeKap)</span>
             </button>
 
             <button
@@ -161,7 +171,7 @@ export default function TeacherClassesTab({
                   title="Initialize or manage Bunny.net live video stream"
                 >
                   <Radio className="w-3.5 h-3.5 text-[#EFC988]" />
-                  <span>Bunny Stream</span>
+                  <span>CodeKap Live</span>
                 </button>
 
                 {session.meetLink && (
@@ -186,6 +196,10 @@ export default function TeacherClassesTab({
         isOpen={isStreamStudioOpen}
         onClose={() => setIsStreamStudioOpen(false)}
         stream={stream}
+        teacherId={teacherId}
+        teacherName={teacherName}
+        teacherEmail={teacherEmail}
+        lmsCourses={lmsCourses}
       />
     </div>
   );

@@ -552,9 +552,9 @@ export default function StudentDashboardPage() {
             <StudentLearningTab
               studentId={student.id}
               studentPhone={student.phone}
-              videos={RECORDED_VIDEOS}
-              notes={NOTES_PDFS}
-              pyqs={PYQS_LIST}
+              videos={[]}
+              notes={[]}
+              pyqs={[]}
               assignments={assignments}
               onPlayVideo={(v) => setActiveVideo(v)}
               onSubmitAssignment={(a) => setActiveAssignmentSubmit(a)}

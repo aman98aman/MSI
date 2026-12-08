@@ -28,6 +28,7 @@ import {
   Share2,
 } from 'lucide-react';
 import BunnyPlayer from '@/components/stream/BunnyPlayer';
+import CodeKapVodPlayer from '@/components/stream/CodeKapVodPlayer';
 import { toBunnyEmbedUrl } from '@/lib/bunnyStream';
 import {
   MSICourse,
@@ -406,25 +407,13 @@ export default function MSIPlayerModal({
           
           {/* Responsive Video Shell */}
           <div className="bg-black relative aspect-video max-h-[60vh] w-full flex items-center justify-center border-b border-white/10 group">
-            {currentLecture.videoUrl.includes('mediadelivery.net') || currentLecture.videoUrl.includes('.b-cdn.net') || currentLecture.videoUrl.startsWith('bunny://') ? (
-              <iframe
-                src={toBunnyEmbedUrl(currentLecture.videoUrl)}
-                title={currentLecture.title}
-                loading="lazy"
-                referrerPolicy="strict-origin-when-cross-origin"
-                className="w-full h-full border-0 absolute inset-0"
-                allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-                allowFullScreen
-              />
-            ) : (
-              <video
-                ref={videoRef}
-                src={currentLecture.videoUrl}
-                controls
-                autoPlay
-                className="w-full h-full object-contain"
-              />
-            )}
+            <CodeKapVodPlayer
+              videoUrl={currentLecture.videoUrl}
+              title={currentLecture.title}
+              userId={studentId}
+              userName={studentName}
+              videoRef={videoRef}
+            />
           </div>
 
           {/* Video Bottom Action Bar */}

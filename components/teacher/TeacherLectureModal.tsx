@@ -28,6 +28,7 @@ import {
 } from '@/lib/lmsStore';
 import { getSavedRecordedLectures } from '@/lib/liveStreamPeer';
 import { toBunnyEmbedUrl } from '@/lib/bunnyStream';
+import CodeKapVodPlayer from '@/components/stream/CodeKapVodPlayer';
 
 interface TeacherLectureModalProps {
   course: MSICourse | null;
@@ -737,25 +738,12 @@ export default function TeacherLectureModal({
                   Close Preview ✕
                 </button>
               </div>
-              <div className="aspect-video w-full rounded-xl overflow-hidden bg-neutral-900">
-                {previewVideoUrl.includes('mediadelivery.net') || previewVideoUrl.includes('.b-cdn.net') || previewVideoUrl.startsWith('bunny://') ? (
-                  <iframe
-                    src={toBunnyEmbedUrl(previewVideoUrl)}
-                    title="Lecture Video Preview"
-                    loading="lazy"
-                    referrerPolicy="strict-origin-when-cross-origin"
-                    className="w-full h-full border-0"
-                    allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-                    allowFullScreen
-                  />
-                ) : (
-                  <video
-                    src={previewVideoUrl}
-                    controls
-                    autoPlay
-                    className="w-full h-full object-contain"
-                  />
-                )}
+              <div className="aspect-video w-full rounded-xl overflow-hidden bg-neutral-900 relative">
+                <CodeKapVodPlayer
+                  videoUrl={previewVideoUrl}
+                  title="Lecture Video Preview"
+                  userName={facultyName}
+                />
               </div>
             </div>
           )}

@@ -217,3 +217,137 @@ export async function convertCodeKapRecordingToVod(streamId: string): Promise<an
     body: JSON.stringify({}),
   });
 }
+
+// ============================================================================
+// CodeKap VOD (Video-on-Demand) Upload & Playback Infrastructure
+// ============================================================================
+
+export interface CodeKapVodVideo {
+  id: string;
+  title: string;
+  status: string;
+  duration?: number | null;
+  thumbnailUrl?: string | null;
+  posterUrl?: string | null;
+  createdAt?: string;
+}
+
+export async function listCodeKapVideos(): Promise<CodeKapVodVideo[]> {
+  const data = await codekapFetch<any>('/lms/videos', { method: 'GET' });
+  if (Array.isArray(data?.items)) return data.items;
+  if (Array.isArray(data)) return data;
+  return [];
+}
+
+export async function getCodeKapVideo(videoId: string): Promise<CodeKapVodVideo> {
+  return codekapFetch<CodeKapVodVideo>(`/lms/videos/${encodeURIComponent(videoId)}`, {
+    method: 'GET',
+  });
+}
+
+export async function deleteCodeKapVideo(videoId: string): Promise<any> {
+  return codekapFetch(`/lms/videos/${encodeURIComponent(videoId)}`, {
+    method: 'DELETE',
+  });
+}
+
+export async function authorizeCodeKapVodPlayback(
+  videoId: string,
+  viewer?: { userId?: string; userName?: string }
+): Promise<CodeKapAuthorizedPlayback & { video?: CodeKapVodVideo }> {
+  const data = await codekapFetch<CodeKapAuthorizedPlayback & { video?: CodeKapVodVideo }>(
+    '/lms/playback/authorize',
+    {
+      method: 'POST',
+      body: JSON.stringify({
+        videoId,
+        userId: viewer?.userId,
+        userName: viewer?.userName,
+      }),
+    }
+  );
+
+  const origin = 'https://api.codekap.in';
+  if (data.playbackUrl && data.playbackUrl.startsWith('/')) {
+    data.playbackUrl = `${origin}${data.playbackUrl}`;
+  }
+  return data;
+}
+
+/**
+ * Upload a complete video Buffer to CodeKap VOD using multipart proxy upload.
+ */
+export async function uploadBufferToCodeKapVod(
+  buffer: Buffer,
+  opts: { title: string; filename: string; mimeType: string }
+): Promise<{ videoId: string; status: string }> {
+  const { baseUrl, apiKey } = getCodeKapConfig();
+
+  // Normalize extension & mimeType to CodeKap supported types
+  let safeFilename = opts.filename.replace(/[^a-zA-Z0-9._-]/g, '_');
+  if (!/\.(mp4|mov|m4v|webm|mkv|avi|mpeg|mpg|ogv|ogg|ts)$/i.test(safeFilename)) {
+    safeFilename += '.webm';
+  }
+  const cleanMime = (opts.mimeType || 'video/webm').split(';')[0].trim() || 'video/webm';
+
+  // 1. Init upload session
+  const initData = await codekapFetch<{
+    sessionId: string;
+    videoId: string;
+    partSize?: number;
+  }>('/lms/videos/uploads/init', {
+    method: 'POST',
+    body: JSON.stringify({
+      title: opts.title.slice(0, 200) || safeFilename,
+      filename: safeFilename,
+      fileSizeBytes: buffer.length,
+      mimeType: cleanMime,
+    }),
+  });
+
+  const sessionId = initData.sessionId;
+  const videoId = initData.videoId;
+  const partSize = initData.partSize || 5 * 1024 * 1024;
+  const totalParts = Math.max(1, Math.ceil(buffer.length / partSize));
+  const parts: { partNumber: number; etag?: string }[] = [];
+
+  // 2. Upload parts via proxy
+  for (let i = 0; i < totalParts; i++) {
+    const partNumber = i + 1;
+    const chunk = buffer.subarray(i * partSize, Math.min((i + 1) * partSize, buffer.length));
+    const partRes = await fetch(
+      `${baseUrl}/lms/videos/uploads/${encodeURIComponent(sessionId)}/parts/${partNumber}/proxy`,
+      {
+        method: 'PUT',
+        headers: {
+          'X-Api-Key': apiKey,
+          'Content-Type': 'application/octet-stream',
+        },
+        body: new Uint8Array(chunk),
+      }
+    );
+
+    if (!partRes.ok) {
+      const errText = await partRes.text().catch(() => '');
+      throw new Error(`CodeKap VOD part ${partNumber} upload failed (${partRes.status}): ${errText}`);
+    }
+
+    const partJson = await partRes.json().catch(() => ({}));
+    const etag = partJson.ETag || partJson.etag || partRes.headers.get('etag') || undefined;
+    parts.push(etag ? { partNumber, etag } : { partNumber });
+  }
+
+  // 3. Complete upload
+  const completeData = await codekapFetch<{ success: boolean; videoId: string; status: string }>(
+    `/lms/videos/uploads/${encodeURIComponent(sessionId)}/complete`,
+    {
+      method: 'POST',
+      body: JSON.stringify({ parts }),
+    }
+  );
+
+  return {
+    videoId: completeData.videoId || videoId,
+    status: completeData.status || 'QUEUED',
+  };
+}

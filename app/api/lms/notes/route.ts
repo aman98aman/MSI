@@ -181,27 +181,41 @@ export async function POST(req: NextRequest) {
 export async function PATCH(req: NextRequest) {
   try {
     const body = await req.json();
-    const { id, updates } = body;
+    const { id, updates, ...rest } = body;
+    const effectiveUpdates = updates && typeof updates === 'object' ? updates : rest;
 
     if (!id) return NextResponse.json({ success: false, message: 'Note ID is required.' }, { status: 400 });
 
+    const now = new Date().toISOString();
     const notes = readNotesFromDisk();
     const idx   = notes.findIndex((n) => n.id === id);
-    if (idx === -1) return NextResponse.json({ success: false, message: 'Note not found.' }, { status: 404 });
 
-    notes[idx] = { ...notes[idx], ...updates, id, updatedAt: new Date().toISOString() };
-    writeNotesToDisk(notes);
-    await syncNoteToMongo(notes[idx]);
+    if (idx !== -1) {
+      notes[idx] = { ...notes[idx], ...effectiveUpdates, id, updatedAt: now };
+      writeNotesToDisk(notes);
+      await syncNoteToMongo(notes[idx]);
+    }
 
-    // Also update mongo directly if running
+    // Always update MongoDB directly (essential on serverless / when disk is out of sync)
     if (isMongoConfigured()) {
       try {
         const db = await getDb();
-        if (db) await db.collection('lms_notes').updateOne({ id }, { $set: { ...updates, updatedAt: notes[idx].updatedAt } });
+        if (db) {
+          await db.collection('lms_notes').updateOne(
+            { id },
+            { $set: { ...effectiveUpdates, updatedAt: now } }
+          );
+        }
       } catch (_) {}
     }
 
-    return NextResponse.json({ success: true, note: notes[idx], notes });
+    const latestNotes = await getNotesAsync();
+    const updatedNote = latestNotes.find((n) => n.id === id) || (idx !== -1 ? notes[idx] : null);
+    if (!updatedNote) {
+      return NextResponse.json({ success: false, message: 'Note not found.' }, { status: 404 });
+    }
+
+    return NextResponse.json({ success: true, note: updatedNote, notes: latestNotes });
   } catch (error: any) {
     return NextResponse.json(
       { success: false, message: error?.message || 'Failed to update note' },

@@ -181,7 +181,7 @@ export default function TeacherNotesTab({
           pdfPath: uploadData.pdfPath,
           pdfOriginalName: uploadData.pdfOriginalName || selectedFile.name,
           gridFsFileId: uploadData.gridFsFileId,
-          isPublished: false,
+          isPublished: true,
           uploadedBy: teacherName,
           uploadedById: teacherId,
         }),

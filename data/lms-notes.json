@@ -1,32 +1,17 @@
 [
   {
-    "id": "note-1796723675692-t272z",
-    "title": "constutution chapter 3",
-    "description": "",
-    "courseId": "crs-msi-lr",
-    "courseName": "Logical & Critical Reasoning for Law Entrances (MSI/LR/01)",
-    "pdfPath": "/uploads/notes/1796723675436-AI_Powered_Code_Analyzer_and_Automated_Code_Review_System__2_.pdf",
-    "pdfOriginalName": "AI_Powered_Code_Analyzer_and_Automated_Code_Review_System (2).pdf",
-    "gridFsFileId": "6b17d3db447c1e6dc7a60503",
-    "isPublished": false,
-    "uploadedBy": "Ms. Riya Hooda",
-    "uploadedById": "fac-law-riya",
-    "createdAt": "2026-12-08T09:54:35.692Z",
-    "updatedAt": "2026-12-08T09:54:39.486Z"
-  },
-  {
-    "id": "note-1796723096123-tco8c",
-    "title": "lectur 1",
-    "description": "",
+    "id": "note-1796725823522-zwbop",
     "courseId": "crs-msi-pcsj",
     "courseName": "PCS J Comprehensive Foundation & Procedural Law (MSI/PCSJ/01)",
-    "pdfPath": "/uploads/notes/1796723095850-Genrative_ai_unit1__1_.pdf",
+    "createdAt": "2026-12-08T10:30:23.521Z",
+    "description": "",
+    "gridFsFileId": "6b17dc3f447c1e6dc7a60509",
+    "isPublished": true,
     "pdfOriginalName": "Genrative ai unit1 (1).pdf",
-    "gridFsFileId": "6b17d197447c1e6dc7a60501",
-    "isPublished": false,
+    "pdfPath": "/uploads/notes/1796725823140-Genrative_ai_unit1__1_.pdf",
+    "title": "chaper 3 test",
+    "updatedAt": "2026-12-08T10:33:09.509Z",
     "uploadedBy": "Ms. Riya Hooda",
-    "uploadedById": "fac-law-riya",
-    "createdAt": "2026-12-08T09:44:56.123Z",
-    "updatedAt": "2026-12-08T09:51:44.814Z"
+    "uploadedById": "fac-law-riya"
   }
 ]

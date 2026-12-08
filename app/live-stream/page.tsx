@@ -56,6 +56,7 @@ function LiveStreamContent() {
   // CodeKap Live Classroom state
   const [activeStreamId, setActiveStreamId] = useState<string | null>(streamIdParam);
   const [codekapEmbedUrl, setCodekapEmbedUrl] = useState<string | null>(null);
+  const [preferDirectRelay, setPreferDirectRelay] = useState(false);
   const [codekapFacultyName, setCodekapFacultyName] = useState<string>('Dr. Ekta Gahlawat');
   const [accessDeniedMsg, setAccessDeniedMsg] = useState<string | null>(null);
   const [activeStudentPhone, setActiveStudentPhone] = useState('');
@@ -823,33 +824,62 @@ function LiveStreamContent() {
                 <span>Return to Student Dashboard</span>
               </Link>
             </div>
-          ) : codekapEmbedUrl ? (
+          ) : codekapEmbedUrl && !preferDirectRelay ? (
             /* CodeKap HD Live Stream Player (Iframe Embed with Signed Token) */
-            <div className="relative rounded-2xl overflow-hidden border border-[#E8DCCB] shadow-md bg-black aspect-video">
-              <iframe
-                src={codekapEmbedUrl}
-                title={lectureTitle}
-                className="w-full h-full border-0"
-                allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
-                allowFullScreen
-              />
+            <div className="space-y-2">
+              <div className="relative rounded-2xl overflow-hidden border border-[#E8DCCB] shadow-md bg-black aspect-video">
+                <iframe
+                  src={codekapEmbedUrl}
+                  title={lectureTitle}
+                  className="w-full h-full border-0"
+                  allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
+                  allowFullScreen
+                />
+              </div>
+              {latestFrame && (
+                <div className="flex items-center justify-between px-3 py-1.5 rounded-xl bg-[#FFF9EF] border border-[#E8DCCB] text-[11px]">
+                  <span className="text-[#526174]">
+                    CodeKap HD Stream active. If video appears black/buffering on your network:
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setPreferDirectRelay(true)}
+                    className="px-2.5 py-1 rounded-lg bg-[#89190E] text-white font-bold cursor-pointer"
+                  >
+                    Switch to Instant Screen Relay
+                  </button>
+                </div>
+              )}
             </div>
           ) : (
-            /* Active Live Stream Player (VIEW ONLY FOR STUDENTS) */
-            <div className="relative rounded-2xl overflow-hidden border border-[#E8DCCB] shadow-sm">
-              <BunnyPlayer
-                videoId={videoIdParam || undefined}
-                mediaStream={remoteWebRTCStream || mediaStream}
-                latestFrame={latestFrame}
-                libraryId={libraryId}
-                title={lectureTitle}
-                isLive={isLive}
-                autoplay={true}
-                viewerCount={activeViewers.length}
-                onEnded={() => {
-                  if (isTeacher) handleEndStream(false);
-                }}
-              />
+            /* Active Live Stream Player (WebRTC / Instant Relay / Fallback) */
+            <div className="space-y-2">
+              <div className="relative rounded-2xl overflow-hidden border border-[#E8DCCB] shadow-sm">
+                <BunnyPlayer
+                  videoId={activeStreamId ? undefined : (videoIdParam || undefined)}
+                  mediaStream={remoteWebRTCStream || mediaStream}
+                  latestFrame={latestFrame}
+                  libraryId={libraryId}
+                  title={lectureTitle}
+                  isLive={isLive}
+                  autoplay={true}
+                  viewerCount={activeViewers.length}
+                  onEnded={() => {
+                    if (isTeacher) handleEndStream(false);
+                  }}
+                />
+              </div>
+              {codekapEmbedUrl && preferDirectRelay && (
+                <div className="flex items-center justify-end">
+                  <button
+                    type="button"
+                    onClick={() => setPreferDirectRelay(false)}
+                    className="px-3 py-1 rounded-lg bg-[#10233F] text-white text-[11px] font-bold cursor-pointer"
+                  >
+                    Switch Back to CodeKap HD Player
+                  </button>
+                </div>
+              )}
             </div>
           )}
 

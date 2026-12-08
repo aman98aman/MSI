@@ -239,7 +239,7 @@ export default function TeacherLiveStreamStudio({
     return () => clearInterval(interval);
   }, [codekapStreamId]);
 
-  // Periodic video frame capture & server sync for remote mobile viewers (NEVER BLACK SCREEN!)
+  // Periodic video frame capture & server sync for remote viewers (fallback if WHIP/HLS buffers)
   useEffect(() => {
     if (!facultyMediaStream || streamState !== 'live') return;
 
@@ -258,19 +258,26 @@ export default function TeacherLiveStreamStudio({
       if (videoEl.readyState >= 2 && ctx) {
         ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
         const dataUrl = canvas.toDataURL('image/jpeg', 0.55);
+        if (codekapStreamId) {
+          fetch('/api/codekap/live', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'push-frame', streamId: codekapStreamId, frame: dataUrl }),
+          }).catch(() => {});
+        }
         fetch('/api/live-stream', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ action: 'push-frame', frame: dataUrl }),
         }).catch(() => {});
       }
-    }, 800);
+    }, 900);
 
     return () => {
       clearInterval(frameInterval);
       videoEl.srcObject = null;
     };
-  }, [facultyMediaStream, streamState]);
+  }, [facultyMediaStream, streamState, codekapStreamId]);
 
   // Timer counter when live
   useEffect(() => {
@@ -1043,7 +1050,7 @@ export default function TeacherLiveStreamStudio({
                     <div className="relative">
                       <BunnyPlayer
                         mediaStream={facultyMediaStream}
-                        videoId={activeVideoId || undefined}
+                        videoId={codekapStreamId ? undefined : (activeVideoId || undefined)}
                         libraryId={libraryId || '389201'}
                         title={streamTitle}
                         isLive={true}

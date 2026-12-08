@@ -88,15 +88,15 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: "/favicon.ico" },
-      { url: "/icon.png", type: "image/png", sizes: "32x32" },
-      { url: "/images/msi-official-logo.png", type: "image/png", sizes: "640x640" },
+      { url: "/favicon.ico?v=msi3" },
+      { url: "/icon.png?v=msi3", type: "image/png", sizes: "32x32" },
+      { url: "/images/msi-official-logo.png?v=msi3", type: "image/png", sizes: "640x640" },
     ],
     apple: [
-      { url: "/apple-icon.png", sizes: "180x180" },
-      { url: "/images/msi-official-logo.png", sizes: "640x640" },
+      { url: "/apple-icon.png?v=msi3", sizes: "180x180" },
+      { url: "/images/msi-official-logo.png?v=msi3", sizes: "640x640" },
     ],
-    shortcut: "/favicon.ico",
+    shortcut: "/favicon.ico?v=msi3",
   },
   robots: {
     index: true,

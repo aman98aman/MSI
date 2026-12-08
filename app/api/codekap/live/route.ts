@@ -22,6 +22,13 @@ import {
 
 export const dynamic = 'force-dynamic';
 
+const globalFrameStore = globalThis as unknown as {
+  __CODEKAP_LIVE_FRAMES__?: Record<string, string>;
+};
+if (!globalFrameStore.__CODEKAP_LIVE_FRAMES__) {
+  globalFrameStore.__CODEKAP_LIVE_FRAMES__ = {};
+}
+
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
@@ -53,6 +60,7 @@ export async function GET(req: NextRequest) {
               chatMessages: [],
               activeViewers,
             },
+        latestFrame: globalFrameStore.__CODEKAP_LIVE_FRAMES__?.[streamId] || null,
         codekapStatus,
       });
     }
@@ -220,10 +228,21 @@ export async function POST(req: NextRequest) {
       });
     }
 
+    if (action === 'push-frame') {
+      const streamId = body.streamId;
+      if (streamId && body.frame && globalFrameStore.__CODEKAP_LIVE_FRAMES__) {
+        globalFrameStore.__CODEKAP_LIVE_FRAMES__[streamId] = body.frame;
+      }
+      return NextResponse.json({ success: true });
+    }
+
     if (action === 'end') {
       const streamId = body.streamId;
       if (!streamId) {
         return NextResponse.json({ success: false, message: 'streamId is required' }, { status: 400 });
+      }
+      if (globalFrameStore.__CODEKAP_LIVE_FRAMES__) {
+        delete globalFrameStore.__CODEKAP_LIVE_FRAMES__[streamId];
       }
 
       try {

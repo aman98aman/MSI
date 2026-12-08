@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import Script from "next/script";
 import "./globals.css";
 import FloatingActionDock from "@/components/ui/FloatingActionDock";
 import CustomCursor from "@/components/ui/CustomCursor";
@@ -123,26 +124,23 @@ export default function RootLayout({
       <head>
         {/* Google Search Console Verification */}
         <meta name="google-site-verification" content="rwFKFx2I04J9e9hy-886CPLt1pvqgObbIa4386AfYBg" />
-        {/* Google Tag Manager (GTM-TPNLF9HQ) */}
-        <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TPNLF9HQ" />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `window.dataLayer = window.dataLayer || [];
-function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());`,
-          }}
-        />
-        {/* Google Tag (G-D2WPY06XWQ) */}
-        <script async src="https://www.googletagmanager.com/gtm.js?id=G-D2WPY06XWQ" />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `window.dataLayer = window.dataLayer || [];
-function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());`,
-          }}
-        />
       </head>
       <body className="min-h-screen flex flex-col font-sans bg-[#FFF9EF] dark:bg-[#0B1020] text-[#10233F] dark:text-[#F8FAFC] antialiased selection:bg-[#EFC988] selection:text-[#89190E]">
+        {/* Google Tag Manager (GTM-TPNLF9HQ) & Google Tag (G-D2WPY06XWQ) */}
+        <Script
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-TPNLF9HQ"
+          strategy="afterInteractive"
+        />
+        <Script
+          src="https://www.googletagmanager.com/gtag/js?id=G-D2WPY06XWQ"
+          strategy="afterInteractive"
+        />
+        <Script id="google-analytics-init" strategy="afterInteractive">
+          {`window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-D2WPY06XWQ');`}
+        </Script>
         <ThemeProvider>
           <SplashScreen />
           <CustomCursor />

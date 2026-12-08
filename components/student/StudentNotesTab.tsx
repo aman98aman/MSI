@@ -205,34 +205,34 @@ export default function StudentNotesTab({
                 </h3>
               </div>
             </div>
-            <button
-              onClick={() => setViewingNote(null)}
-              className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors flex-shrink-0 ml-4 cursor-pointer"
-            >
-              <X className="w-5 h-5" />
-            </button>
+            <div className="flex items-center gap-2 flex-shrink-0 ml-4">
+              <a
+                href={`/api/lms/pdf-access?noteId=${viewingNote.id}&studentPhone=${encodeURIComponent(studentPhone)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition-colors"
+              >
+                Open in New Tab
+              </a>
+              <button
+                onClick={() => setViewingNote(null)}
+                className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
           </div>
 
           {/* PDF Iframe */}
-          <div
-            className="flex-1 relative overflow-hidden"
-            style={{ userSelect: 'none', pointerEvents: 'none' }}
-          >
-            <div
-              className="absolute inset-0"
-              style={{ pointerEvents: 'all' }}
-            >
-              <iframe
-                src={`/api/lms/pdf-access?noteId=${viewingNote.id}&studentPhone=${encodeURIComponent(studentPhone)}#toolbar=0&navpanes=0&scrollbar=0`}
-                className="w-full h-full border-0"
-                style={{
-                  height: 'calc(100vh - 120px)',
-                  userSelect: 'none',
-                }}
-                title={viewingNote.title}
-                sandbox="allow-same-origin allow-scripts"
-              />
-            </div>
+          <div className="flex-1 relative overflow-hidden">
+            <iframe
+              src={`/api/lms/pdf-access?noteId=${viewingNote.id}&studentPhone=${encodeURIComponent(studentPhone)}#toolbar=0&navpanes=0&scrollbar=0`}
+              className="w-full h-full border-0"
+              style={{
+                height: 'calc(100vh - 120px)',
+              }}
+              title={viewingNote.title}
+            />
           </div>
 
           {/* Warning Footer */}

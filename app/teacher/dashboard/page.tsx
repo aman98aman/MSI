@@ -627,8 +627,10 @@ export default function TeacherDashboardPage() {
               courses={filteredCourses}
               lmsCourses={lmsCourses}
               stream={activeTeacher.stream}
+              teacherId={activeTeacher.id}
               onTogglePublish={handleTogglePublish}
               onOpenLectureModal={(crs) => setSelectedCourseForLectures(crs)}
+              onOpenUploadNotes={() => setActiveTab('notes')}
             />
           )}
 

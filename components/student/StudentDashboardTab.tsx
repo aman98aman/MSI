@@ -135,13 +135,22 @@ export default function StudentDashboardTab({
       return false;
     });
 
-    const merged = studentEnrollments
+    const mergedRaw = studentEnrollments
       .map((enr) => {
         const found = allCourses.find((c) => c.id === enr.courseId);
         if (!found) return null;
         return { course: found, enrollment: enr };
       })
       .filter(Boolean) as { course: MSICourse; enrollment: CourseEnrollment }[];
+
+    // Deduplicate by course.id so React never receives duplicate keys
+    const dedupMap = new Map<string, { course: MSICourse; enrollment: CourseEnrollment }>();
+    for (const item of mergedRaw) {
+      if (!dedupMap.has(item.course.id)) {
+        dedupMap.set(item.course.id, item);
+      }
+    }
+    const merged = Array.from(dedupMap.values());
 
     if (merged.length === 0 && student.stream) {
       const streamLower = student.stream.toLowerCase();

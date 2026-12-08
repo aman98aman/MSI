@@ -51,14 +51,14 @@ export default function StudentNotesTab({
         if (!res.ok) throw new Error('Failed to fetch notes');
         const data = await res.json();
         if (data.success && Array.isArray(data.notes)) {
-          // Filter: only published notes for enrolled courses
-          const filtered = data.notes.filter(
-            (n: LMSNote) =>
-              n.isPublished &&
-              (enrolledCourseIds.length === 0 ||
-                enrolledCourseIds.includes(n.courseId))
-          );
-          setNotes(filtered);
+          // Show all published notes, sorting enrolled courses first so students never miss faculty uploads
+          const published = (data.notes as LMSNote[]).filter((n) => n.isPublished);
+          published.sort((a, b) => {
+            const aEnrolled = enrolledCourseIds.includes(a.courseId) ? 0 : 1;
+            const bEnrolled = enrolledCourseIds.includes(b.courseId) ? 0 : 1;
+            return aEnrolled - bEnrolled;
+          });
+          setNotes(published);
         }
       } catch (err: any) {
         setError(err.message || 'Could not load notes');

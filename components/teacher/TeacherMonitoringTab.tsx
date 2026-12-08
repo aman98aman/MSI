@@ -50,10 +50,21 @@ export default function TeacherMonitoringTab({
 
   // Real-time enrollments for this faculty
   const [facultyEnrollments, setFacultyEnrollments] = useState<CourseEnrollment[]>([]);
+  const [togglingCertKey, setTogglingCertKey] = useState<string | null>(null);
 
-  const loadFacultyEnrollments = () => {
+  const loadFacultyEnrollments = async () => {
     try {
-      const all = getStoredEnrollments();
+      let all = getStoredEnrollments();
+      try {
+        const res = await fetch('/api/admin/enrollments', { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.success && Array.isArray(data.enrollments)) {
+            all = data.enrollments;
+          }
+        }
+      } catch {}
+
       const myCourseIds = lmsCourses.map((c) => c.id);
       const cleanTeacherName = activeTeacherName.toLowerCase().trim();
       const cleanTeacherId = activeTeacherId.toLowerCase().trim();
@@ -68,6 +79,37 @@ export default function TeacherMonitoringTab({
       });
       setFacultyEnrollments(matched);
     } catch (_) {}
+  };
+
+  const handleToggleCertificate = async (enr: CourseEnrollment) => {
+    const key = `${enr.studentId}-${enr.courseId}`;
+    const nextVal = !enr.certificateIssued;
+    setTogglingCertKey(key);
+    try {
+      const res = await fetch('/api/admin/enrollments', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          studentId: enr.studentId,
+          studentPhone: enr.studentPhone,
+          studentName: enr.studentName,
+          courseId: enr.courseId,
+          courseTitle: enr.courseTitle,
+          certificateIssued: nextVal,
+        }),
+      });
+      if (res.ok) {
+        setFacultyEnrollments((prev) =>
+          prev.map((item) =>
+            item.studentId === enr.studentId && item.courseId === enr.courseId
+              ? { ...item, certificateIssued: nextVal }
+              : item
+          )
+        );
+      }
+    } finally {
+      setTogglingCertKey(null);
+    }
   };
 
   useEffect(() => {
@@ -185,6 +227,7 @@ export default function TeacherMonitoringTab({
                   <th className="p-3 font-serif font-bold">Enrolled At</th>
                   <th className="p-3 font-serif font-bold">Assignment Source</th>
                   <th className="p-3 font-serif font-bold text-right">Progress</th>
+                  <th className="p-3 font-serif font-bold text-right">Certificate</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-200/40 dark:divide-white/10">
@@ -233,6 +276,24 @@ export default function TeacherMonitoringTab({
                       </td>
                       <td className="p-3 text-right font-mono font-bold text-[#89190E] dark:text-[#EFC988]">
                         {enr.progressPercentage}%
+                      </td>
+                      <td className="p-3 text-right">
+                        <button
+                          type="button"
+                          disabled={togglingCertKey === `${enr.studentId}-${enr.courseId}`}
+                          onClick={() => handleToggleCertificate(enr)}
+                          className={`inline-flex items-center space-x-1 px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all cursor-pointer ${
+                            enr.certificateIssued
+                              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25'
+                              : 'bg-amber-500/10 text-amber-800 dark:text-amber-300 border border-amber-500/30 hover:bg-amber-500/20'
+                          }`}
+                          title="Enable or disable student certificate download"
+                        >
+                          <Award className="w-3.5 h-3.5" />
+                          <span>
+                            {enr.certificateIssued ? 'Enabled ✓' : 'Enable Cert'}
+                          </span>
+                        </button>
                       </td>
                     </tr>
                   );

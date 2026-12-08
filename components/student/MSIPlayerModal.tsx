@@ -95,6 +95,98 @@ export default function MSIPlayerModal({
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [playbackSpeed, setPlaybackSpeed] = useState<number>(1);
   const [showCertificate, setShowCertificate] = useState(false);
+  const [certificateEnabled, setCertificateEnabled] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (!isOpen || !course?.id) return;
+    let cancelled = false;
+    const checkCert = async () => {
+      try {
+        const storedPhone =
+          typeof window !== 'undefined' ? localStorage.getItem('msi_active_student_phone') || '' : '';
+        const res = await fetch(
+          `/api/admin/enrollments?courseId=${encodeURIComponent(course.id)}&phone=${encodeURIComponent(
+            storedPhone
+          )}&studentId=${encodeURIComponent(studentId)}`,
+          { cache: 'no-store' }
+        );
+        if (res.ok) {
+          const data = await res.json();
+          const match = (data.enrollments || []).find((e: any) => e.courseId === course.id);
+          if (!cancelled && match) {
+            setCertificateEnabled(Boolean(match.certificateIssued));
+          }
+        }
+      } catch {}
+    };
+    checkCert();
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, course?.id, studentId]);
+
+  const handleDownloadCertificatePdf = async () => {
+    if (!course) return;
+    const { jsPDF } = await import('jspdf');
+    const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
+    const w = doc.internal.pageSize.getWidth();
+    const h = doc.internal.pageSize.getHeight();
+
+    // Cream parchment background
+    doc.setFillColor(255, 249, 239);
+    doc.rect(0, 0, w, h, 'F');
+
+    // Outer & inner borders
+    doc.setDrawColor(137, 25, 14);
+    doc.setLineWidth(4);
+    doc.rect(24, 24, w - 48, h - 48);
+    doc.setDrawColor(239, 201, 136);
+    doc.setLineWidth(2);
+    doc.rect(34, 34, w - 68, h - 68);
+
+    doc.setTextColor(137, 25, 14);
+    doc.setFontSize(12);
+    doc.text('MSI GROUP OF INSTITUTES • ACADEMY OF LEGAL STUDIES', w / 2, 95, { align: 'center' });
+
+    doc.setTextColor(16, 35, 63);
+    doc.setFontSize(32);
+    doc.text('Certificate of Completion', w / 2, 145, { align: 'center' });
+
+    doc.setTextColor(82, 97, 116);
+    doc.setFontSize(13);
+    doc.text('This is to officially certify that', w / 2, 195, { align: 'center' });
+
+    doc.setTextColor(137, 25, 14);
+    doc.setFontSize(28);
+    doc.text(studentName || 'MSI Scholar', w / 2, 240, { align: 'center' });
+
+    doc.setTextColor(82, 97, 116);
+    doc.setFontSize(11);
+    doc.text(`Student ID: ${studentId}`, w / 2, 265, { align: 'center' });
+
+    doc.setFontSize(13);
+    doc.text(
+      'has successfully completed the prescribed curriculum & legal benchmarks for:',
+      w / 2,
+      305,
+      { align: 'center' }
+    );
+
+    doc.setTextColor(16, 35, 63);
+    doc.setFontSize(18);
+    doc.text(course.title, w / 2, 345, { align: 'center', maxWidth: w - 160 });
+
+    const certId = `MSI-CERT-2026-${course.id.toUpperCase().slice(0, 8)}`;
+    doc.setTextColor(82, 97, 116);
+    doc.setFontSize(11);
+    doc.text(`Certificate ID: ${certId}`, 80, h - 75);
+    doc.text('Verified Status: MSI Faculty Approved', w / 2, h - 75, { align: 'center' });
+    doc.text(`Lead Faculty: ${course.instructorName || 'MSI Faculty'}`, w - 80, h - 75, {
+      align: 'right',
+    });
+
+    doc.save(`MSI-Certificate-${course.id}.pdf`);
+  };
   const [notes, setNotes] = useState<PersonalNote[]>([
     {
       id: '1',
@@ -273,11 +365,21 @@ export default function MSIPlayerModal({
           {/* Certificate of Completion Button */}
           <button
             onClick={() => setShowCertificate(true)}
-            className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-[#EFC988] to-[#d69f4b] hover:brightness-105 text-[#10233F] text-xs font-bold flex items-center space-x-1.5 shadow-md transition-all cursor-pointer"
-            title="View MSI Certificate of Completion"
+            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center space-x-1.5 shadow-md transition-all cursor-pointer ${
+              certificateEnabled
+                ? 'bg-gradient-to-r from-[#EFC988] to-[#d69f4b] hover:brightness-105 text-[#10233F]'
+                : 'bg-white/10 hover:bg-white/20 text-white/80 border border-white/20'
+            }`}
+            title={
+              certificateEnabled
+                ? 'View & Download MSI Certificate of Completion'
+                : 'Certificate pending faculty approval'
+            }
           >
-            <Award className="w-4 h-4 text-[#89190E]" />
-            <span className="hidden sm:inline">Certificate</span>
+            <Award className={`w-4 h-4 ${certificateEnabled ? 'text-[#89190E]' : 'text-[#EFC988]'}`} />
+            <span className="hidden sm:inline">
+              {certificateEnabled ? 'Certificate ✓' : 'Certificate (Locked)'}
+            </span>
           </button>
 
           <button
@@ -769,6 +871,20 @@ export default function MSIPlayerModal({
               <X className="w-5 h-5" />
             </button>
 
+            {!certificateEnabled ? (
+              <div className="p-8 text-center space-y-4">
+                <div className="w-16 h-16 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center mx-auto">
+                  <Award className="w-8 h-8" />
+                </div>
+                <h2 className="font-serif text-2xl font-bold text-[#10233F]">
+                  Certificate Pending Faculty Approval
+                </h2>
+                <p className="text-xs sm:text-sm text-[#526174] max-w-md mx-auto">
+                  Your course faculty (<strong className="text-[#89190E]">{course.instructorName}</strong>) has not enabled your certificate for <strong>{course.title}</strong> yet. Once faculty enables it from the Enrolled Students panel, you can view and download your official certificate here.
+                </p>
+              </div>
+            ) : (
+            <>
             {/* Certificate Canvas Mockup */}
             <div className="border-2 border-double border-[#89190E] p-6 sm:p-8 rounded-2xl bg-[#FFF9EF] text-center relative overflow-hidden">
               <div className="flex justify-center mb-3">
@@ -843,7 +959,7 @@ export default function MSIPlayerModal({
                   <span>Print Certificate</span>
                 </button>
                 <button
-                  onClick={() => alert('Certificate downloaded as official high-resolution PDF.')}
+                  onClick={handleDownloadCertificatePdf}
                   className="px-4 py-2 rounded-xl bg-[#89190E] hover:bg-[#65130D] text-white text-xs font-bold flex items-center space-x-1.5 transition-all cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5" />
@@ -851,6 +967,8 @@ export default function MSIPlayerModal({
                 </button>
               </div>
             </div>
+            </>
+            )}
           </div>
         </div>
       )}

@@ -227,7 +227,7 @@ export default function BunnyPlayer({
         {isLoading && (
           <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#0A0F1D] text-white z-20 space-y-2">
             <Loader2 className="w-8 h-8 text-[#EFC988] animate-spin" />
-            <span className="text-xs font-mono text-[#EFC988]">Connecting to Bunny Stream Edge...</span>
+            <span className="text-xs font-mono text-[#EFC988]">Connecting to MSI HD Stream...</span>
           </div>
         )}
 
@@ -308,7 +308,7 @@ export default function BunnyPlayer({
         <div className="absolute bottom-16 right-5 z-20 hidden sm:flex items-center space-x-2 bg-black/60 px-3 py-1.5 rounded-xl border border-white/10 backdrop-blur-md pointer-events-none">
           <div className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
           <span className="text-[10px] font-mono font-bold text-white tracking-widest uppercase">
-            MSI ULTRA HD • BUNNY CDN
+            MSI ULTRA HD • CODEKAP CDN
           </span>
         </div>
       </div>
@@ -377,7 +377,7 @@ export default function BunnyPlayer({
       {/* 4. Bottom Edge CDN Diagnostic Bar */}
       <div className="px-4 py-2 bg-[#0c182c] border-t border-white/10 flex items-center justify-between text-[11px] text-[#A2B4C7]">
         <div className="flex items-center space-x-2">
-          <span className="font-mono text-[#EFC988] font-bold">BUNNY.NET STREAM ENGINE</span>
+          <span className="font-mono text-[#EFC988] font-bold">MSI • CODEKAP STREAM ENGINE</span>
           <span>•</span>
           <span className="hidden sm:inline">HLS Adaptive Multi-Bitrate</span>
           <span className="text-emerald-400 font-mono text-[10px]">● Ultra-Low Latency (0.8s)</span>

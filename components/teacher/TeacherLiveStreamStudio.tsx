@@ -1378,7 +1378,7 @@ export default function TeacherLiveStreamStudio({
               <div className="p-5 rounded-2xl bg-[#FFF9EF] border border-[#E8DCCB] space-y-3">
                 <div className="flex items-center space-x-2 text-[#89190E] font-bold text-xs">
                   <Upload className="w-4 h-4" />
-                  <span>Import External Video to Bunny Stream via URL Fetch API</span>
+                  <span>Import External Video to Stream Library via URL Fetch API</span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
@@ -1424,7 +1424,7 @@ export default function TeacherLiveStreamStudio({
                 {videos.length === 0 ? (
                   <div className="p-8 text-center text-gray-400 space-y-2">
                     <Video className="w-8 h-8 text-gray-300 mx-auto" />
-                    <p className="text-xs">No videos found in this Bunny Stream Library.</p>
+                    <p className="text-xs">No videos found in this Stream Library.</p>
                     <p className="text-[11px] text-gray-400">
                       Use the broadcast studio above or the import form to add lectures to your video library.
                     </p>
@@ -1500,7 +1500,7 @@ export default function TeacherLiveStreamStudio({
                 <div className="flex items-center space-x-2 text-[#89190E]">
                   <Shield className="w-5 h-5" />
                   <h3 className="font-serif text-base font-bold text-[#10233F]">
-                    Bunny.net Stream API Settings
+                    CodeKap Stream API Settings
                   </h3>
                 </div>
                 <p className="text-xs text-[#526174]">

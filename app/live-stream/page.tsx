@@ -541,7 +541,7 @@ function LiveStreamContent() {
             )}
 
             <span className="text-xs font-mono text-[#526174] bg-[#FFF3DD] border border-[#EFC988] px-2.5 py-0.5 rounded-md font-semibold">
-              Bunny.net Stream + WebRTC
+              CodeKap Stream + WebRTC
             </span>
 
             {/* Role indicator pill */}

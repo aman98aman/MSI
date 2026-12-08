@@ -63,7 +63,7 @@ export default function TeacherClassesTab({
               </h2>
             </div>
             <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-1">
-              Schedule physical lectures, initialize live Bunny.net video streaming broadcasts, and take daily electronic attendance.
+              Schedule physical lectures, initialize live CodeKap video streaming broadcasts, and take daily electronic attendance.
             </p>
           </div>
 
@@ -171,7 +171,7 @@ export default function TeacherClassesTab({
                   title="Initialize or manage Bunny.net live video stream"
                 >
                   <Radio className="w-3.5 h-3.5 text-[#EFC988]" />
-                  <span>Bunny Stream</span>
+                  <span>CodeKap Live</span>
                 </button>
 
                 {session.meetLink && (

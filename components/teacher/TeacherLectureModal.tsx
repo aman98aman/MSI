@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   X,
   Video,
@@ -14,6 +14,10 @@ import {
   ExternalLink,
   Layers,
   Radio,
+  Camera,
+  Square,
+  Upload,
+  Loader2,
 } from 'lucide-react';
 import {
   MSICourse,
@@ -64,6 +68,130 @@ export default function TeacherLectureModal({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successToast, setSuccessToast] = useState('');
   const [previewVideoUrl, setPreviewVideoUrl] = useState<string | null>(null);
+
+  // Camera Recorder & Video File Upload State
+  const [showRecorder, setShowRecorder] = useState(false);
+  const [isRecording, setIsRecording] = useState(false);
+  const [recordSeconds, setRecordSeconds] = useState(0);
+  const [recordedBlob, setRecordedBlob] = useState<Blob | null>(null);
+  const [recordedPreviewUrl, setRecordedPreviewUrl] = useState<string | null>(null);
+  const [isUploadingVideo, setIsUploadingVideo] = useState(false);
+  const [videoUploadStatus, setVideoUploadStatus] = useState('');
+  const camStreamRef = useRef<MediaStream | null>(null);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const camVideoPreviewRef = useRef<HTMLVideoElement | null>(null);
+  const recordTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const videoFileInputRef = useRef<HTMLInputElement | null>(null);
+
+  // Cleanup camera on unmount or close
+  useEffect(() => {
+    return () => {
+      if (camStreamRef.current) {
+        camStreamRef.current.getTracks().forEach((t) => t.stop());
+      }
+      if (recordTimerRef.current) clearInterval(recordTimerRef.current);
+    };
+  }, []);
+
+  const uploadVideoBlobToServer = async (fileOrBlob: Blob, fileName: string) => {
+    setIsUploadingVideo(true);
+    setVideoUploadStatus('Uploading recorded video...');
+    try {
+      const CHUNK_SIZE = 2 * 1024 * 1024;
+      const totalChunks = Math.max(1, Math.ceil(fileOrBlob.size / CHUNK_SIZE));
+      const uploadId = `vid-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      let uploadedUrl = '';
+
+      if (totalChunks <= 1) {
+        const fd = new FormData();
+        fd.append('file', fileOrBlob, fileName);
+        fd.append('fileName', fileName);
+        fd.append('contentType', fileOrBlob.type || 'video/webm');
+        const res = await fetch('/api/lms/upload-video', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.message || 'Video upload failed');
+        uploadedUrl = data.videoUrl;
+      } else {
+        for (let i = 0; i < totalChunks; i++) {
+          const start = i * CHUNK_SIZE;
+          const end = Math.min(start + CHUNK_SIZE, fileOrBlob.size);
+          const pct = Math.round(((i + 1) / totalChunks) * 100);
+          setVideoUploadStatus(`Uploading video: ${pct}%...`);
+          const fd = new FormData();
+          fd.append('file', fileOrBlob.slice(start, end), fileName);
+          fd.append('uploadId', uploadId);
+          fd.append('chunkIndex', String(i));
+          fd.append('totalChunks', String(totalChunks));
+          fd.append('fileName', fileName);
+          fd.append('contentType', fileOrBlob.type || 'video/webm');
+          const res = await fetch('/api/lms/upload-video', { method: 'POST', body: fd });
+          const data = await res.json();
+          if (!res.ok || !data.success) throw new Error(data.message || `Chunk ${i + 1} failed`);
+          if (data.done) uploadedUrl = data.videoUrl;
+        }
+      }
+
+      if (uploadedUrl) {
+        setVideoUrl(uploadedUrl);
+        setVideoUploadStatus('Video uploaded & attached! Click "Publish Lecture" below to make it live for students.');
+        setShowRecorder(false);
+      }
+    } catch (err: any) {
+      setVideoUploadStatus(`Upload error: ${err.message}`);
+    } finally {
+      setIsUploadingVideo(false);
+    }
+  };
+
+  const handleOpenCameraRecorder = async () => {
+    setShowRecorder(true);
+    setRecordedBlob(null);
+    setRecordedPreviewUrl(null);
+    setVideoUploadStatus('');
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+      camStreamRef.current = stream;
+      if (camVideoPreviewRef.current) {
+        camVideoPreviewRef.current.srcObject = stream;
+        camVideoPreviewRef.current.play().catch(() => {});
+      }
+    } catch (err: any) {
+      setVideoUploadStatus(`Camera error: ${err.message}. You can also upload an MP4/WebM file below.`);
+    }
+  };
+
+  const handleStartCameraRecording = () => {
+    if (!camStreamRef.current) return;
+    const chunks: BlobPart[] = [];
+    const mr = new MediaRecorder(camStreamRef.current);
+    mediaRecorderRef.current = mr;
+    mr.ondataavailable = (e) => {
+      if (e.data && e.data.size > 0) chunks.push(e.data);
+    };
+    mr.onstop = () => {
+      const blob = new Blob(chunks, { type: mr.mimeType || 'video/webm' });
+      setRecordedBlob(blob);
+      setRecordedPreviewUrl(URL.createObjectURL(blob));
+      if (camStreamRef.current) {
+        camStreamRef.current.getTracks().forEach((t) => t.stop());
+        camStreamRef.current = null;
+      }
+    };
+    mr.start(1000);
+    setIsRecording(true);
+    setRecordSeconds(0);
+    recordTimerRef.current = setInterval(() => {
+      setRecordSeconds((s) => s + 1);
+    }, 1000);
+  };
+
+  const handleStopCameraRecording = () => {
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+      mediaRecorderRef.current.stop();
+    }
+    setIsRecording(false);
+    if (recordTimerRef.current) clearInterval(recordTimerRef.current);
+  };
 
   // Available recorded live stream sessions
   const recordedSessions = typeof window !== 'undefined' ? getSavedRecordedLectures() : [];
@@ -269,42 +397,59 @@ export default function TeacherLectureModal({
                 </div>
               </div>
 
-              {/* Video URL & Quick Pickers */}
+              {/* Video URL & Camera Recorder / Upload */}
               <div>
                 <div className="flex items-center justify-between mb-1">
                   <label className="block font-bold uppercase tracking-wider text-[#10233F]">
-                    Video Lecture Source / Stream URL *
+                    Video Lecture Source / Recorded Video *
                   </label>
                   <span className="text-[10px] text-[#526174]">
-                    MP4 / Bunny Stream CDN / HLS / YouTube / VOD
+                    Camera Recording / MP4 / CodeKap Stream / HLS / VOD
                   </span>
                 </div>
                 <div className="relative">
                   <Video className="w-4 h-4 text-gray-400 absolute left-3 top-3" />
                   <input
-                    type="url"
+                    type="text"
                     required
                     value={videoUrl}
                     onChange={(e) => setVideoUrl(e.target.value)}
-                    placeholder="https://..."
+                    placeholder="https://... or record/upload video below"
                     className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-[#E8DCCB] bg-white text-[#10233F] font-mono text-xs focus:outline-none focus:border-[#89190E]"
                   />
                 </div>
 
-                {/* Quick Source Presets */}
-                <div className="flex flex-wrap items-center gap-2 mt-2">
-                  <span className="text-[10px] font-bold text-[#526174]">Quick Presets:</span>
+                {/* Record from Camera & Upload File Actions */}
+                <div className="flex flex-wrap items-center gap-2 mt-2.5">
                   <button
                     type="button"
-                    onClick={() =>
-                      setVideoUrl(
-                        'https://player.mediadelivery.net/play/782652/175638d1-0e6d-4d8c-beaa-23f879ef5afc'
-                      )
-                    }
-                    className="px-2.5 py-1 rounded-lg bg-[#89190E] text-white text-[10px] font-bold shadow-xs hover:bg-[#65130D] flex items-center space-x-1"
+                    onClick={handleOpenCameraRecorder}
+                    className="px-3 py-1.5 rounded-xl bg-[#89190E] hover:bg-[#65130D] text-white text-[11px] font-bold flex items-center space-x-1.5 shadow-xs cursor-pointer"
                   >
-                    <span>⭐ Bunny Stream HD (782652)</span>
+                    <Camera className="w-3.5 h-3.5 text-[#EFC988]" />
+                    <span>Record from Camera</span>
                   </button>
+
+                  <input
+                    ref={videoFileInputRef}
+                    type="file"
+                    accept="video/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      if (f) uploadVideoBlobToServer(f, f.name);
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => videoFileInputRef.current?.click()}
+                    disabled={isUploadingVideo}
+                    className="px-3 py-1.5 rounded-xl bg-[#10233F] hover:bg-[#1a345c] text-white text-[11px] font-bold flex items-center space-x-1.5 shadow-xs cursor-pointer disabled:opacity-50"
+                  >
+                    <Upload className="w-3.5 h-3.5 text-[#EFC988]" />
+                    <span>Upload Video File (MP4/WebM)</span>
+                  </button>
+
                   <button
                     type="button"
                     onClick={() =>
@@ -312,7 +457,7 @@ export default function TeacherLectureModal({
                         'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4'
                       )
                     }
-                    className="px-2 py-1 rounded-lg bg-white border border-[#E8DCCB] hover:border-[#89190E] text-[10px] font-semibold text-[#10233F]"
+                    className="px-2.5 py-1 rounded-lg bg-white border border-[#E8DCCB] text-[#10233F] text-[10px] font-bold hover:bg-gray-50 cursor-pointer"
                   >
                     Demo 1080p MP4
                   </button>
@@ -320,14 +465,117 @@ export default function TeacherLectureModal({
                     type="button"
                     onClick={() =>
                       setVideoUrl(
-                        'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4'
+                        'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4'
                       )
                     }
-                    className="px-2 py-1 rounded-lg bg-white border border-[#E8DCCB] hover:border-[#89190E] text-[10px] font-semibold text-[#10233F]"
+                    className="px-2.5 py-1 rounded-lg bg-white border border-[#E8DCCB] text-[#10233F] text-[10px] font-bold hover:bg-gray-50 cursor-pointer"
                   >
                     Jurisprudence Case Study (MP4)
                   </button>
+                </div>
 
+                {videoUploadStatus && (
+                  <p className="mt-2 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl">
+                    {videoUploadStatus}
+                  </p>
+                )}
+
+                {/* Inline Camera Recorder Box */}
+                {showRecorder && (
+                  <div className="mt-3 p-4 rounded-2xl bg-[#0A0F1D] text-white border border-[#EFC988]/40 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-[#EFC988] flex items-center gap-1.5">
+                        <Camera className="w-4 h-4" />
+                        <span>Camera Lecture Recorder</span>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (camStreamRef.current) {
+                            camStreamRef.current.getTracks().forEach((t) => t.stop());
+                            camStreamRef.current = null;
+                          }
+                          setShowRecorder(false);
+                        }}
+                        className="text-xs text-gray-300 hover:text-white cursor-pointer"
+                      >
+                        Close
+                      </button>
+                    </div>
+
+                    {recordedPreviewUrl ? (
+                      <video
+                        src={recordedPreviewUrl}
+                        controls
+                        className="w-full max-h-56 rounded-xl bg-black"
+                      />
+                    ) : (
+                      <video
+                        ref={camVideoPreviewRef}
+                        muted
+                        playsInline
+                        autoPlay
+                        className="w-full max-h-56 rounded-xl bg-black"
+                      />
+                    )}
+
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      {!recordedPreviewUrl ? (
+                        isRecording ? (
+                          <button
+                            type="button"
+                            onClick={handleStopCameraRecording}
+                            className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer animate-pulse"
+                          >
+                            <Square className="w-3.5 h-3.5 fill-current" />
+                            <span>Stop Recording ({Math.floor(recordSeconds / 60)}:{String(recordSeconds % 60).padStart(2, '0')})</span>
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={handleStartCameraRecording}
+                            className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                          >
+                            <Radio className="w-3.5 h-3.5" />
+                            <span>Start Recording</span>
+                          </button>
+                        )
+                      ) : (
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            disabled={isUploadingVideo}
+                            onClick={() =>
+                              recordedBlob &&
+                              uploadVideoBlobToServer(
+                                recordedBlob,
+                                `lecture-${Date.now()}.webm`
+                              )
+                            }
+                            className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                          >
+                            {isUploadingVideo ? (
+                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            ) : (
+                              <Upload className="w-3.5 h-3.5" />
+                            )}
+                            <span>{isUploadingVideo ? 'Uploading...' : 'Upload & Attach to Lecture'}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={handleOpenCameraRecorder}
+                            className="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold cursor-pointer"
+                          >
+                            Re-record
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* Quick Source Presets */}
+                <div className="flex flex-wrap items-center gap-2 mt-2">
                   {recordedSessions.length > 0 && (
                     <button
                       type="button"

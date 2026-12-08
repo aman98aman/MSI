@@ -125,6 +125,82 @@ export async function POST(req: NextRequest) {
   }
 }
 
+import { getDb, isMongoConfigured } from '@/lib/mongodb';
+
+export async function PATCH(req: NextRequest) {
+  try {
+    const body = await req.json();
+    const { studentId, studentPhone, courseId, certificateIssued } = body;
+    if (!courseId || (!studentId && !studentPhone)) {
+      return NextResponse.json(
+        { success: false, message: 'courseId and studentId or studentPhone required.' },
+        { status: 400 }
+      );
+    }
+
+    const cleanPhone = (studentPhone || '').replace(/\D/g, '').slice(-10);
+    const issued = Boolean(certificateIssued);
+
+    if (isMongoConfigured()) {
+      const db = await getDb();
+      if (db) {
+        const orFilter: any[] = [];
+        if (studentId) orFilter.push({ studentId });
+        if (cleanPhone.length >= 10) orFilter.push({ studentPhone: cleanPhone });
+
+        const existing = await db.collection('enrollments').findOne({
+          courseId,
+          $or: orFilter,
+        });
+
+        if (existing) {
+          await db.collection('enrollments').updateOne(
+            { _id: existing._id },
+            { $set: { certificateIssued: issued } }
+          );
+        } else {
+          await db.collection('enrollments').insertOne({
+            id: `enr-${Date.now().toString().slice(-6)}`,
+            studentId: studentId || `msi-stu-${cleanPhone}`,
+            studentPhone: cleanPhone,
+            studentName: body.studentName || 'Registered Student',
+            courseId,
+            courseTitle: body.courseTitle || courseId,
+            enrolledAt: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }),
+            progressPercentage: 100,
+            completedLectureIds: [],
+            assignedBy: 'teacher',
+            certificateIssued: issued,
+          });
+        }
+      }
+    }
+
+    const disk = readEnrollmentsFromDisk();
+    const idx = disk.findIndex(
+      (e) =>
+        e.courseId === courseId &&
+        ((studentId && e.studentId === studentId) ||
+          (cleanPhone && (e.studentPhone || '').replace(/\D/g, '').slice(-10) === cleanPhone))
+    );
+    if (idx >= 0) {
+      disk[idx].certificateIssued = issued;
+      addOrUpdateEnrollmentOnDisk(disk[idx]);
+    }
+
+    return NextResponse.json({
+      success: true,
+      certificateIssued: issued,
+      message: issued ? 'Certificate enabled for student.' : 'Certificate disabled for student.',
+    });
+  } catch (error: any) {
+    return NextResponse.json(
+      { success: false, message: error?.message || 'Error updating certificate status' },
+      { status: 500 }
+    );
+  }
+}
+
 export async function DELETE(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);

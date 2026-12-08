@@ -44,3 +44,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# large user-uploaded media binaries (persisted in MongoDB GridFS)
+public/uploads/videos/

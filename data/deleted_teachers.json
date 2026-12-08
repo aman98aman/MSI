@@ -1,1 +1,37 @@
-[]
+[
+  {
+    "id": "fac-1793219999110",
+    "email": "ankit@gmail.com",
+    "phone": "+91 98000 00000",
+    "name": "Ankit",
+    "deletedAt": "2026-12-08T10:22:49.844Z"
+  },
+  {
+    "id": "fac-harshit-01",
+    "email": "harshit@gmail.com",
+    "phone": "+91 97923 03434",
+    "name": "Harshit Singh",
+    "deletedAt": "2026-12-08T10:22:53.021Z"
+  },
+  {
+    "id": "fac-law-ekta",
+    "email": "drektagahlawat@msi.edu.in",
+    "phone": "9792303434",
+    "name": "Dr. Ekta Gahlawat",
+    "deletedAt": "2026-12-08T10:22:55.913Z"
+  },
+  {
+    "id": "fac-law-anurag",
+    "email": "anurag.dwivedi@msigroup.edu.in",
+    "phone": "+91 98144 23002",
+    "name": "Mr. Anurag Dwivedi",
+    "deletedAt": "2026-12-08T10:22:58.491Z"
+  },
+  {
+    "id": "fac-law-vikram",
+    "email": "dr.vikramaditya@msi-institutes.edu.in",
+    "phone": "+91 98112 34567",
+    "name": "Dr. Vikramaditya Sharma",
+    "deletedAt": "2026-12-08T10:23:05.880Z"
+  }
+]

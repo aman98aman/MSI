@@ -4,7 +4,6 @@ import path from 'path';
 import os from 'os';
 import { GridFSBucket } from 'mongodb';
 import { getDb, isMongoConfigured } from '@/lib/mongodb';
-import { uploadBufferToCodeKapVod } from '@/lib/codekapStream';
 
 export const dynamic = 'force-dynamic';
 
@@ -113,22 +112,6 @@ async function persistVideoBuffer(buffer: Buffer, fileName: string, mimeType: st
       ? 'video/mp4'
       : 'video/webm';
 
-  // 1. Upload directly to CodeKap VOD Server
-  let codekapVideoId: string | undefined = undefined;
-  let codekapStatus: string | undefined = undefined;
-  try {
-    const ckRes = await uploadBufferToCodeKapVod(buffer, {
-      title: safeBaseName.replace(/\.[^.]+$/, ''),
-      filename: uniqueFileName,
-      mimeType: resolvedMime,
-    });
-    codekapVideoId = ckRes.videoId;
-    codekapStatus = ckRes.status;
-  } catch (ckErr: any) {
-    console.warn('[Upload Video] CodeKap VOD upload warning:', ckErr?.message || ckErr);
-  }
-
-  // 2. Also keep GridFS + disk backup so playback works immediately even while CodeKap finishes transcoding
   let gridFsFileId: string | undefined = undefined;
 
   if (isMongoConfigured()) {
@@ -142,7 +125,6 @@ async function persistVideoBuffer(buffer: Buffer, fileName: string, mimeType: st
               originalName: fileName,
               fileSize: buffer.length,
               contentType: resolvedMime,
-              codekapVideoId,
               uploadedAt: new Date().toISOString(),
             },
           });
@@ -162,22 +144,14 @@ async function persistVideoBuffer(buffer: Buffer, fileName: string, mimeType: st
     fs.writeFileSync(path.join(UPLOADS_DIR, uniqueFileName), buffer);
   } catch (_) {}
 
-  const fallbackPath = gridFsFileId
+  const videoUrl = gridFsFileId
     ? `/api/lms/video-access?id=${encodeURIComponent(gridFsFileId)}&file=${encodeURIComponent(uniqueFileName)}`
     : `/api/lms/video-access?file=${encodeURIComponent(uniqueFileName)}`;
 
-  const videoUrl = codekapVideoId
-    ? `codekap://vod/${codekapVideoId}?fallback=${encodeURIComponent(fallbackPath)}`
-    : fallbackPath;
-
   return NextResponse.json({
     success: true,
-    message: codekapVideoId
-      ? 'Recorded video lecture uploaded to CodeKap VOD server!'
-      : 'Recorded video lecture uploaded successfully.',
+    message: 'Recorded video lecture uploaded successfully.',
     videoUrl,
-    codekapVideoId,
-    codekapStatus,
     gridFsFileId,
     fileName: uniqueFileName,
     fileSize: buffer.length,

@@ -661,8 +661,12 @@ export default function TeacherDashboardPage() {
             <TeacherClassesTab
               schedules={filteredSchedules}
               courses={filteredCourses}
+              lmsCourses={lmsCourses}
               students={filteredStudents}
               stream={activeTeacher.stream}
+              teacherId={activeTeacher.id}
+              teacherName={activeTeacher.name}
+              teacherEmail={activeTeacher.email}
               onOpenScheduleClass={() => setIsScheduleClassOpen(true)}
               onLaunchAttendance={(session) => setActiveAttendanceSession(session)}
             />

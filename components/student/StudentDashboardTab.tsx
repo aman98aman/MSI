@@ -212,6 +212,7 @@ export default function StudentDashboardTab({
   // Live Broadcast Listener for Enrolled Courses
   const [activeLiveStream, setActiveLiveStream] = useState<{
     isLive: boolean;
+    streamId?: string;
     courseId?: string;
     courseTitle?: string;
     teacherName?: string;
@@ -258,6 +259,31 @@ export default function StudentDashboardTab({
 
     const checkServerLiveStatus = async () => {
       try {
+        // 1. Check CodeKap live sessions filtered for this registered student
+        const ckRes = await fetch(
+          `/api/codekap/live?action=list&role=student&studentId=${encodeURIComponent(
+            student.id || ''
+          )}&phone=${encodeURIComponent(student.phone || '')}&stream=${encodeURIComponent(
+            student.stream || ''
+          )}`
+        );
+        if (ckRes.ok) {
+          const ckData = await ckRes.json();
+          if (ckData.success && ckData.activeSession) {
+            setActiveLiveStream({
+              isLive: true,
+              streamId: ckData.activeSession.streamId,
+              courseId: ckData.activeSession.courseId,
+              courseTitle: ckData.activeSession.title || ckData.activeSession.courseTitle,
+              teacherName: ckData.activeSession.teacherName,
+              timestamp: new Date(ckData.activeSession.startedAt).getTime(),
+            });
+            setDismissedLive(false);
+            return;
+          }
+        }
+
+        // 2. Fallback to legacy /api/live-stream
         const res = await fetch('/api/live-stream');
         if (!res.ok) return;
         const data = await res.json();
@@ -338,14 +364,24 @@ export default function StudentDashboardTab({
                   {activeLiveStream.courseTitle || 'Live Moot & Masterclass: Constitutional Law Jurisprudence'}
                 </h3>
                 <p className="text-xs text-white/80">
-                  Your instructor is broadcasting live on Bunny.net HD Stream. Click below to enter the live room.
+                  Your instructor is broadcasting live on CodeKap HD Stream. Click below to enter the live classroom.
                 </p>
               </div>
             </div>
 
             <div className="flex items-center space-x-2.5 flex-shrink-0 pt-2 sm:pt-0">
               <Link
-                href={`/live-stream?title=${encodeURIComponent(activeLiveStream.courseTitle || 'Live Lecture')}&role=student`}
+                href={
+                  activeLiveStream.streamId
+                    ? `/live-stream?streamId=${encodeURIComponent(
+                        activeLiveStream.streamId
+                      )}&title=${encodeURIComponent(
+                        activeLiveStream.courseTitle || 'Live Lecture'
+                      )}&role=student`
+                    : `/live-stream?title=${encodeURIComponent(
+                        activeLiveStream.courseTitle || 'Live Lecture'
+                      )}&role=student`
+                }
                 className="px-5 py-3 rounded-2xl bg-white text-rose-700 hover:bg-rose-50 text-xs font-bold flex items-center space-x-2 transition-all shadow-lg active:scale-95 cursor-pointer"
               >
                 <Video className="w-4 h-4 text-rose-600" />
@@ -1068,7 +1104,17 @@ export default function StudentDashboardTab({
                     {activeLiveStream.courseTitle || 'Faculty is live streaming for your enrolled cohort.'}
                   </p>
                   <Link
-                    href={`/live-stream?title=${encodeURIComponent(activeLiveStream.courseTitle || 'Live Lecture')}&role=student`}
+                    href={
+                      activeLiveStream.streamId
+                        ? `/live-stream?streamId=${encodeURIComponent(
+                            activeLiveStream.streamId
+                          )}&title=${encodeURIComponent(
+                            activeLiveStream.courseTitle || 'Live Lecture'
+                          )}&role=student`
+                        : `/live-stream?title=${encodeURIComponent(
+                            activeLiveStream.courseTitle || 'Live Lecture'
+                          )}&role=student`
+                    }
                     className="mt-2 inline-flex items-center space-x-1 text-xs font-bold text-rose-600 dark:text-rose-400 hover:underline"
                   >
                     <span>Click here to join class →</span>

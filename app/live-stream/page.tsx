@@ -44,6 +44,7 @@ import {
 
 function LiveStreamContent() {
   const searchParams = useSearchParams();
+  const streamIdParam = searchParams.get('streamId');
   const videoIdParam = searchParams.get('videoId');
   const libraryId = searchParams.get('lib') || '389201';
   const initialTitle = searchParams.get('title') || 'CLAT UG Foundation: Passage-Based Deduction & Landmark SC Jurisprudence';
@@ -51,6 +52,14 @@ function LiveStreamContent() {
   const lectureTitle = streamTitle;
   const roleParam = searchParams.get('role') || 'student';
   const isTeacher = roleParam === 'teacher';
+
+  // CodeKap Live Classroom state
+  const [activeStreamId, setActiveStreamId] = useState<string | null>(streamIdParam);
+  const [codekapEmbedUrl, setCodekapEmbedUrl] = useState<string | null>(null);
+  const [codekapFacultyName, setCodekapFacultyName] = useState<string>('Dr. Ekta Gahlawat');
+  const [accessDeniedMsg, setAccessDeniedMsg] = useState<string | null>(null);
+  const [activeStudentPhone, setActiveStudentPhone] = useState('');
+  const [activeStudentStream, setActiveStudentStream] = useState('');
 
   // Live state
   const [isLive, setIsLive] = useState(true);
@@ -72,7 +81,16 @@ function LiveStreamContent() {
       const storedPhone = localStorage.getItem('msi_active_student_phone');
       if (storedPhone) {
         const clean = storedPhone.replace(/\D/g, '').slice(-10);
+        setActiveStudentPhone(clean);
         setActiveStudentId(`MSI-${new Date().getFullYear()}-${clean.slice(-4)}`);
+      }
+      const storedUser = localStorage.getItem('msi_student_user');
+      if (storedUser) {
+        try {
+          const parsed = JSON.parse(storedUser);
+          if (parsed?.stream) setActiveStudentStream(parsed.stream);
+          if (parsed?.id) setActiveStudentId(parsed.id);
+        } catch {}
       }
     }
   }, []);
@@ -197,69 +215,160 @@ function LiveStreamContent() {
     };
   }, []);
 
+  // CodeKap Stream Playback Authorization & Auto-Discovery for Registered Students
+  useEffect(() => {
+    let cancelled = false;
+    const initCodeKap = async () => {
+      try {
+        let targetSid = activeStreamId;
+        if (!targetSid && !isTeacher) {
+          const listRes = await fetch(
+            `/api/codekap/live?action=list&role=student&studentId=${encodeURIComponent(
+              activeStudentId
+            )}&phone=${encodeURIComponent(activeStudentPhone)}&stream=${encodeURIComponent(
+              activeStudentStream
+            )}`
+          );
+          if (listRes.ok) {
+            const listData = await listRes.json();
+            if (listData.activeSession?.streamId) {
+              targetSid = listData.activeSession.streamId;
+              if (!cancelled) {
+                setActiveStreamId(targetSid);
+                if (listData.activeSession.title) setStreamTitle(listData.activeSession.title);
+                if (listData.activeSession.teacherName) {
+                  setCodekapFacultyName(listData.activeSession.teacherName);
+                }
+              }
+            }
+          }
+        }
+
+        if (!targetSid) return;
+
+        const authRes = await fetch(
+          `/api/codekap/live?action=authorize&streamId=${encodeURIComponent(
+            targetSid
+          )}&userId=${encodeURIComponent(activeStudentId)}&userName=${encodeURIComponent(
+            activeStudentName
+          )}&phone=${encodeURIComponent(activeStudentPhone)}&stream=${encodeURIComponent(
+            activeStudentStream
+          )}&role=${encodeURIComponent(roleParam)}`
+        );
+        const authData = await authRes.json();
+        if (cancelled) return;
+
+        if (authRes.status === 403 || authData.eligible === false) {
+          setAccessDeniedMsg(
+            authData.message || 'This live class is restricted to students registered under this faculty course.'
+          );
+          setCodekapEmbedUrl(null);
+          return;
+        }
+
+        if (authRes.ok && authData.success && authData.playback?.embedUrl) {
+          setAccessDeniedMsg(null);
+          setCodekapEmbedUrl(authData.playback.embedUrl);
+          if (authData.session?.title) setStreamTitle(authData.session.title);
+          if (authData.session?.teacherName) setCodekapFacultyName(authData.session.teacherName);
+          if (authData.session?.status === 'ENDED') {
+            setIsLive(false);
+            setStreamEnded(true);
+          } else {
+            setIsLive(true);
+            setStreamEnded(false);
+          }
+        }
+      } catch (err) {
+        console.warn('[CodeKap Playback Auth Error]', err);
+      }
+    };
+
+    initCodeKap();
+    return () => {
+      cancelled = true;
+    };
+  }, [activeStreamId, activeStudentId, activeStudentName, activeStudentPhone, activeStudentStream, isTeacher, roleParam]);
+
   // Server Synchronization: Heartbeat, Real-time Chat, Presence, and Live Video Frame Relay (across devices)
   useEffect(() => {
     let isMounted = true;
 
     const pollServer = async () => {
       try {
+        const endpoint = activeStreamId ? '/api/codekap/live' : '/api/live-stream';
+
         // Send heartbeat if in student viewer mode
         if (!isTeacher) {
-          fetch('/api/live-stream', {
+          fetch(endpoint, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               action: 'heartbeat',
-              id: 'MSI-2025-LAW-042',
+              streamId: activeStreamId,
+              id: activeStudentId,
               name: activeStudentName,
-              batch: 'Semester V (CLAT UG)',
+              batch: activeStudentStream || 'Law Cohort',
             }),
           }).catch(() => {});
         }
 
-        const res = await fetch('/api/live-stream');
+        const statusUrl = activeStreamId
+          ? `/api/codekap/live?action=status&streamId=${encodeURIComponent(activeStreamId)}`
+          : '/api/live-stream';
+        const res = await fetch(statusUrl);
         if (!res.ok || !isMounted) return;
         const data = await res.json();
+        const sessionObj = data.session || data;
 
-        if (Array.isArray(data.chatMessages)) {
-          setChatMessages(data.chatMessages);
+        if (Array.isArray(sessionObj.chatMessages)) {
+          setChatMessages(sessionObj.chatMessages);
         }
-        if (Array.isArray(data.activeViewers)) {
-          setActiveViewers(data.activeViewers);
+        if (Array.isArray(sessionObj.activeViewers)) {
+          setActiveViewers(sessionObj.activeViewers);
         }
         if (data.latestFrame) {
           setLatestFrame(data.latestFrame);
         }
-        if (data.isLive !== undefined) {
-          if (data.isLive && !isLive) {
+
+        const serverIsLive = activeStreamId
+          ? sessionObj.status === 'LIVE'
+          : Boolean(data.isLive);
+
+        if (activeStreamId || data.isLive !== undefined) {
+          if (serverIsLive && !isLive) {
             setIsLive(true);
             setStreamEnded(false);
-          } else if (!data.isLive && isLive) {
+          } else if (!serverIsLive && isLive) {
             setIsLive(false);
             setStreamEnded(true);
           }
         }
-        if (data.streamTitle) {
-          setStreamTitle(data.streamTitle);
+        if (sessionObj.title || data.streamTitle) {
+          setStreamTitle(sessionObj.title || data.streamTitle);
+        }
+        if (sessionObj.teacherName) {
+          setCodekapFacultyName(sessionObj.teacherName);
         }
       } catch {}
     };
 
     pollServer();
-    const interval = setInterval(pollServer, 1500);
+    const interval = setInterval(pollServer, 2500);
 
     return () => {
       isMounted = false;
       clearInterval(interval);
       if (!isTeacher) {
-        fetch('/api/live-stream', {
+        const endpoint = activeStreamId ? '/api/codekap/live' : '/api/live-stream';
+        fetch(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'leave', id: 'MSI-2025-LAW-042' }),
+          body: JSON.stringify({ action: 'leave', streamId: activeStreamId, id: activeStudentId }),
         }).catch(() => {});
       }
     };
-  }, [isTeacher, isLive]);
+  }, [isTeacher, isLive, activeStreamId, activeStudentId, activeStudentName, activeStudentStream]);
 
   // Faculty Only: Turn on Camera & Mic
   const handleStartCamera = async () => {
@@ -363,15 +472,17 @@ function LiveStreamContent() {
     } catch {}
 
     try {
-      const res = await fetch('/api/live-stream', {
+      const endpoint = activeStreamId ? '/api/codekap/live' : '/api/live-stream';
+      const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           action: 'send-chat',
-          sender: isTeacher ? 'Dr. Ekta Gahlawat (Faculty)' : activeStudentName,
+          streamId: activeStreamId,
+          sender: isTeacher ? `${codekapFacultyName} (Faculty)` : activeStudentName,
           text: textToSend,
           isTeacher: isTeacher,
-          studentId: 'MSI-2025-LAW-042',
+          studentId: activeStudentId,
         }),
       });
       const data = await res.json();
@@ -392,10 +503,11 @@ function LiveStreamContent() {
     } catch {}
 
     try {
-      await fetch('/api/live-stream', {
+      const endpoint = activeStreamId ? '/api/codekap/live' : '/api/live-stream';
+      await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'delete-chat', id: msgId }),
+        body: JSON.stringify({ action: 'delete-chat', streamId: activeStreamId, id: msgId }),
       });
     } catch {}
   };
@@ -451,7 +563,7 @@ function LiveStreamContent() {
             {lectureTitle}
           </h1>
           <p className="text-xs text-[#526174]">
-            Faculty: <strong className="text-[#10233F]">Dr. Ekta Gahlawat</strong> (School of Law & Judicial Studies)
+            Faculty: <strong className="text-[#10233F]">{codekapFacultyName}</strong> (School of Law & Judicial Studies)
           </p>
         </div>
 
@@ -690,6 +802,37 @@ function LiveStreamContent() {
                   </Link>
                 </div>
               )}
+            </div>
+          ) : accessDeniedMsg ? (
+            /* Access Restricted for Non-Registered Students */
+            <div className="rounded-3xl border-2 border-rose-200 bg-rose-50 p-8 text-center space-y-4">
+              <div className="w-14 h-14 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
+                <AlertCircle className="w-7 h-7" />
+              </div>
+              <h3 className="font-serif text-xl font-bold text-[#10233F]">
+                Course Registration Required
+              </h3>
+              <p className="text-xs sm:text-sm text-[#526174] max-w-md mx-auto">
+                {accessDeniedMsg}
+              </p>
+              <Link
+                href="/student/dashboard"
+                className="inline-flex items-center space-x-1.5 px-5 py-2.5 rounded-xl bg-[#89190E] text-white text-xs font-bold shadow-md"
+              >
+                <ChevronLeft className="w-4 h-4" />
+                <span>Return to Student Dashboard</span>
+              </Link>
+            </div>
+          ) : codekapEmbedUrl ? (
+            /* CodeKap HD Live Stream Player (Iframe Embed with Signed Token) */
+            <div className="relative rounded-2xl overflow-hidden border border-[#E8DCCB] shadow-md bg-black aspect-video">
+              <iframe
+                src={codekapEmbedUrl}
+                title={lectureTitle}
+                className="w-full h-full border-0"
+                allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
+                allowFullScreen
+              />
             </div>
           ) : (
             /* Active Live Stream Player (VIEW ONLY FOR STUDENTS) */

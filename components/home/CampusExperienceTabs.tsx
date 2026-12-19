@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import {
   BookOpen,
@@ -13,6 +13,8 @@ import {
   ArrowRight,
   Award,
   ExternalLink,
+  X,
+  Volume2,
 } from 'lucide-react';
 
 interface Facility {
@@ -49,8 +51,7 @@ export default function CampusExperienceTabs({
       title: 'MSI Institute Entrance & Academic Chambers',
       subtitle: 'Monga City Centre, Kharar – Mohali',
       image: '/images/tour/tour-frame-1.webp',
-      videoUrl: '/videos/msi-tour-loop.mp4',
-      youtubeUrl: 'https://youtu.be/6qZ2zcsjidQ',
+      videoUrl: '/videos/msi-campus-tour.mp4',
       description:
         'Step inside the state-of-the-art MSI Institute headquarters located across the 1st, 2nd, and 3rd floors of Monga City Centre in Kharar, Mohali. Featuring executive consultation chambers, modern smart classrooms, and dedicated discussion pods.',
       features: [
@@ -132,6 +133,16 @@ export default function CampusExperienceTabs({
   ];
 
   const currentFacility = facilities.find((f) => f.id === activeTab) || facilities[0];
+  const [fullscreenVideoUrl, setFullscreenVideoUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!fullscreenVideoUrl) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setFullscreenVideoUrl(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [fullscreenVideoUrl]);
 
   return (
     <section className="py-24 px-6 sm:px-10 lg:px-16 max-w-[1380px] mx-auto select-none">
@@ -180,9 +191,17 @@ export default function CampusExperienceTabs({
         <div className="relative lg:col-span-7 h-[360px] sm:h-[460px] lg:h-[520px] overflow-hidden group bg-black">
           {currentFacility.videoUrl ? (
             <div
-              className="relative w-full h-full cursor-pointer group"
-              onClick={() => window.open(currentFacility.youtubeUrl || 'https://youtu.be/6qZ2zcsjidQ', '_blank')}
-              title="Click to watch full video on YouTube"
+              onClick={() => setFullscreenVideoUrl(currentFacility.videoUrl || null)}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setFullscreenVideoUrl(currentFacility.videoUrl || null);
+                }
+              }}
+              aria-label="Open full video with sound"
+              className="relative w-full h-full flex items-center justify-center bg-[#091524] cursor-pointer group/vid"
             >
               <video
                 key={currentFacility.id}
@@ -191,28 +210,11 @@ export default function CampusExperienceTabs({
                 loop
                 muted
                 playsInline
-                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                className="w-full h-full object-contain pointer-events-none"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#10233F]/85 via-transparent to-black/30 pointer-events-none" />
-
-              {/* Direct YouTube Link Badge in Top Right */}
-              <a
-                href={currentFacility.youtubeUrl || 'https://youtu.be/6qZ2zcsjidQ'}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={(e) => e.stopPropagation()}
-                className="absolute top-6 right-6 z-20 flex items-center space-x-1.5 px-3.5 py-1.5 rounded-full bg-red-600 hover:bg-red-700 text-white text-xs font-bold shadow-lg transition-transform hover:scale-105"
-              >
-                <Play className="w-3 h-3 fill-white" />
-                <span>Watch on YouTube</span>
-                <ExternalLink className="w-3 h-3" />
-              </a>
-
-              {/* Center Play Button Overlay on Hover */}
-              <div className="absolute inset-0 flex items-center justify-center opacity-90 group-hover:opacity-100 transition-opacity">
-                <div className="w-16 h-16 rounded-full bg-red-600/90 text-white flex items-center justify-center shadow-2xl border-2 border-white/60 group-hover:scale-110 group-hover:bg-red-600 transition-all duration-300">
-                  <Play className="w-7 h-7 fill-white ml-1" />
-                </div>
+              <div className="absolute bottom-4 left-4 z-20 inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#10233F]/90 group-hover/vid:bg-[#89190E] text-white text-xs font-bold border border-white/20 shadow-lg transition-colors">
+                <Volume2 className="w-4 h-4 text-[#EFC988]" />
+                <span>Click to Watch Full Video with Sound</span>
               </div>
             </div>
           ) : (
@@ -235,25 +237,8 @@ export default function CampusExperienceTabs({
             </>
           )}
 
-          {/* Virtual Tour Play Button */}
-          <div className="absolute bottom-6 left-6 z-20 flex items-center space-x-2">
-            <button
-              onClick={() => window.open(currentFacility.youtubeUrl || 'https://youtu.be/6qZ2zcsjidQ', '_blank')}
-              className="flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-semibold shadow-lg backdrop-blur-md transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer"
-            >
-              <Play className="w-3.5 h-3.5 fill-white" />
-              <span>Watch on YouTube</span>
-            </button>
-            <button
-              onClick={onOpenVideo}
-              className="flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-white/95 hover:bg-white text-[#10233F] text-xs sm:text-sm font-semibold shadow-lg backdrop-blur-md transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer"
-            >
-              <span>Virtual Tour Modal</span>
-            </button>
-          </div>
-
           {/* Floating Metric Pill */}
-          <div className="absolute bottom-6 right-6 z-20 bg-[#10233F]/90 backdrop-blur-md border border-white/20 px-4 py-2 rounded-2xl text-white text-right hidden sm:block">
+          <div className="absolute top-6 right-6 z-20 bg-[#10233F]/90 backdrop-blur-md border border-white/20 px-4 py-2 rounded-2xl text-white text-right hidden sm:block pointer-events-none">
             <div className="font-serif text-2xl font-bold text-[#EFC988]">
               {currentFacility.statValue}
             </div>
@@ -296,18 +281,51 @@ export default function CampusExperienceTabs({
               <span>Schedule Institute Visit</span>
               <ArrowRight className="w-4 h-4" />
             </button>
-            <a
-              href="https://youtu.be/6qZ2zcsjidQ"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="h-11 px-5 rounded-xl bg-white hover:bg-[#FFF3DD] text-[#89190E] border border-[#89190E]/40 text-xs sm:text-sm font-semibold transition-all inline-flex items-center space-x-1.5"
+            <button
+              type="button"
+              onClick={() => setFullscreenVideoUrl(currentFacility.videoUrl || '/videos/msi-campus-tour.mp4')}
+              className="h-11 px-5 rounded-xl bg-white hover:bg-[#FFF3DD] text-[#89190E] border border-[#89190E]/40 text-xs sm:text-sm font-semibold transition-all inline-flex items-center space-x-1.5 cursor-pointer"
             >
-              <span>Open Video Tour</span>
-              <ExternalLink className="w-3.5 h-3.5" />
-            </a>
+              <Volume2 className="w-4 h-4" />
+              <span>Watch Full Video</span>
+            </button>
           </div>
         </div>
       </div>
+
+      {/* Fullscreen Video Modal with Sound */}
+      {fullscreenVideoUrl && (
+        <div
+          className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 animate-fadeIn"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Campus Tour Full Video"
+          onClick={() => setFullscreenVideoUrl(null)}
+        >
+          <button
+            type="button"
+            onClick={() => setFullscreenVideoUrl(null)}
+            aria-label="Close video"
+            className="fixed top-4 right-4 sm:top-6 sm:right-6 z-50 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/15 hover:bg-[#89190E] text-white text-xs font-bold border border-white/25 backdrop-blur-md shadow-xl transition-all cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+            <span>Close</span>
+          </button>
+
+          <div
+            className="relative max-w-5xl w-full flex items-center justify-center"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <video
+              src={fullscreenVideoUrl}
+              controls
+              autoPlay
+              playsInline
+              className="max-w-full max-h-[88vh] w-auto h-auto rounded-2xl shadow-2xl border border-white/15 bg-black object-contain"
+            />
+          </div>
+        </div>
+      )}
     </section>
   );
 }

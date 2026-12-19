@@ -1176,6 +1176,14 @@ export default function CoursesPage() {
                 <Phone className="w-4 h-4 text-[#89190E]" />
                 <span>+91 79863 13013</span>
               </a>
+
+              <a
+                href="tel:+919634299858"
+                className="flex-1 sm:flex-none px-4 py-3.5 rounded-xl bg-white hover:bg-[#FFF3DD] border border-[#E8DCCB] text-[#10233F] font-bold text-xs sm:text-sm flex items-center justify-center space-x-2 transition-all cursor-pointer"
+              >
+                <Phone className="w-4 h-4 text-[#89190E]" />
+                <span>+91 96342 99858</span>
+              </a>
             </div>
           </div>
 
@@ -1186,92 +1194,77 @@ export default function CoursesPage() {
             ------------------------------------------------------------------ */}
         <section id="what-students-receive" className="bg-white py-14 border-t border-b border-[#E8DCCB]">
           <div className="max-w-[1380px] mx-auto px-6 sm:px-10 lg:px-16">
-            
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
-              <div>
-                <SectionHeading
-                  eyebrow="Complete Student Provision"
-                  title="What MSI Students Receive (12 Deliverables)"
-                  subtitle="Every enrolled aspirant receives our complete, integrated academic package in two compact horizontal layers."
-                  align="left"
-                />
-              </div>
-
-              {/* Slider Controls */}
-              <div className="flex items-center space-x-2 self-start md:self-end">
-                <button
-                  type="button"
-                  onClick={() => scrollSlider(deliverablesSliderRef, 'left')}
-                  className="w-10 h-10 rounded-xl bg-[#FFF9EF] hover:bg-[#89190E] hover:text-white border border-[#E8DCCB] text-[#10233F] flex items-center justify-center transition-all cursor-pointer"
-                  aria-label="Previous Deliverables"
-                >
-                  <ChevronLeft className="w-5 h-5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => scrollSlider(deliverablesSliderRef, 'right')}
-                  className="w-10 h-10 rounded-xl bg-[#FFF9EF] hover:bg-[#89190E] hover:text-white border border-[#E8DCCB] text-[#10233F] flex items-center justify-center transition-all cursor-pointer"
-                  aria-label="Next Deliverables"
-                >
-                  <ChevronRight className="w-5 h-5" />
-                </button>
-              </div>
+            <div className="mb-8">
+              <SectionHeading
+                eyebrow="Complete Student Provision"
+                title="What MSI Students Receive (12 Deliverables)"
+                subtitle="Every enrolled aspirant receives our complete, integrated academic package in two horizontal moving rows."
+                align="left"
+              />
             </div>
 
-            {/* Exactly 2 Rows/Layers Horizontal Scrolling Grid */}
-            <div
-              ref={deliverablesSliderRef}
-              className="grid grid-rows-2 grid-flow-col auto-cols-[minmax(280px,340px)] gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-4 scrollbar-none"
-              style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-            >
-              {studentDeliverables.map((item, dIdx) => {
-                const Icon = item.icon;
-                return (
-                  <div
-                    key={dIdx}
-                    className="p-5 rounded-2xl bg-[#FFF9EF] border border-[#E8DCCB] hover:border-[#89190E] hover:shadow-md transition-all duration-300 group flex items-start space-x-3.5 snap-start h-full"
-                  >
-                    <div className="w-11 h-11 rounded-xl bg-[#FFF3DD] text-[#89190E] flex items-center justify-center group-hover:bg-[#89190E] group-hover:text-white transition-all flex-shrink-0 group-hover:scale-105">
-                      <Icon className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <h4 className="font-serif text-sm font-bold text-[#10233F] group-hover:text-[#89190E] transition-colors leading-tight mb-1">
-                        {item.title}
-                      </h4>
-                      <p className="text-[11px] text-[#526174] leading-relaxed">
-                        {item.desc}
-                      </p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+            {/* 2-Row Opposite-Direction Horizontal Moving Marquee */}
+            <div className="space-y-4">
+              {/* Row 1: Left to Right */}
+              <div className="marquee-container overflow-hidden py-1">
+                <div className="marquee-track-reverse flex items-stretch gap-4 w-max">
+                  {[
+                    ...studentDeliverables.filter((_, i) => i % 2 === 0),
+                    ...studentDeliverables.filter((_, i) => i % 2 === 0),
+                  ].map((item, dIdx) => {
+                    const Icon = item.icon;
+                    return (
+                      <div
+                        key={`row1-${dIdx}`}
+                        className="w-[290px] sm:w-[330px] flex-shrink-0 p-5 rounded-2xl bg-[#FFF9EF] border border-[#E8DCCB] hover:border-[#89190E] hover:shadow-md transition-all duration-300 group flex items-start space-x-3.5"
+                      >
+                        <div className="w-11 h-11 rounded-xl bg-[#FFF3DD] text-[#89190E] flex items-center justify-center group-hover:bg-[#89190E] group-hover:text-white transition-all flex-shrink-0 group-hover:scale-105">
+                          <Icon className="w-5 h-5" />
+                        </div>
+                        <div>
+                          <h4 className="font-serif text-sm font-bold text-[#10233F] group-hover:text-[#89190E] transition-colors leading-tight mb-1">
+                            {item.title}
+                          </h4>
+                          <p className="text-[11px] text-[#526174] leading-relaxed">
+                            {item.desc}
+                          </p>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
 
-            {/* Bottom Next/Prev Pagination Bar */}
-            <div className="flex items-center justify-between pt-3 border-t border-[#E8DCCB]/60">
-              <span className="text-xs text-[#526174]">
-                12 essential deliverables organized in 2 compact horizontal layers
-              </span>
-              <div className="flex items-center space-x-2">
-                <button
-                  type="button"
-                  onClick={() => scrollSlider(deliverablesSliderRef, 'left')}
-                  className="px-3 py-1 rounded-xl bg-[#FFF9EF] hover:bg-[#89190E] hover:text-white border border-[#E8DCCB] text-xs font-bold text-[#10233F] transition-all flex items-center space-x-1 cursor-pointer"
-                >
-                  <ChevronLeft className="w-3.5 h-3.5" />
-                  <span>Prev</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => scrollSlider(deliverablesSliderRef, 'right')}
-                  className="px-3 py-1 rounded-xl bg-[#89190E] hover:bg-[#65130D] text-white text-xs font-bold transition-all flex items-center space-x-1 cursor-pointer shadow-sm"
-                >
-                  <span>Next</span>
-                  <ChevronRight className="w-3.5 h-3.5" />
-                </button>
+              {/* Row 2: Right to Left */}
+              <div className="marquee-container overflow-hidden py-1">
+                <div className="marquee-track flex items-stretch gap-4 w-max">
+                  {[
+                    ...studentDeliverables.filter((_, i) => i % 2 === 1),
+                    ...studentDeliverables.filter((_, i) => i % 2 === 1),
+                  ].map((item, dIdx) => {
+                    const Icon = item.icon;
+                    return (
+                      <div
+                        key={`row2-${dIdx}`}
+                        className="w-[290px] sm:w-[330px] flex-shrink-0 p-5 rounded-2xl bg-[#FFF9EF] border border-[#E8DCCB] hover:border-[#89190E] hover:shadow-md transition-all duration-300 group flex items-start space-x-3.5"
+                      >
+                        <div className="w-11 h-11 rounded-xl bg-[#FFF3DD] text-[#89190E] flex items-center justify-center group-hover:bg-[#89190E] group-hover:text-white transition-all flex-shrink-0 group-hover:scale-105">
+                          <Icon className="w-5 h-5" />
+                        </div>
+                        <div>
+                          <h4 className="font-serif text-sm font-bold text-[#10233F] group-hover:text-[#89190E] transition-colors leading-tight mb-1">
+                            {item.title}
+                          </h4>
+                          <p className="text-[11px] text-[#526174] leading-relaxed">
+                            {item.desc}
+                          </p>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             </div>
-
           </div>
         </section>
 
@@ -1635,7 +1628,10 @@ export default function CoursesPage() {
                   Need Help Selecting Your Law or Judiciary Batch?
                 </h3>
                 <p className="text-gray-300 text-xs sm:text-sm mt-2 max-w-xl leading-relaxed">
-                  Talk directly to our senior academic counselors for one-on-one exam strategy, syllabus details, and batch start dates.
+                  Talk directly to our senior academic counselors for one-on-one exam strategy, syllabus details, and batch start dates:{' '}
+                  <a href="tel:+917986313013" className="text-[#EFC988] font-semibold hover:underline">+91 79863 13013</a>
+                  {' / '}
+                  <a href="tel:+919634299858" className="text-[#EFC988] font-semibold hover:underline">+91 96342 99858</a>.
                 </p>
               </div>
 

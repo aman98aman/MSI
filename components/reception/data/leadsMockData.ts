@@ -48,20 +48,27 @@ export interface Lead {
   overdueText?: string;
   dueText?: string;
   agent: string;
+  assignedTo?: string;
+  assignedReceptionistId?: string;
+  assignedReceptionistName?: string;
+  assignedReceptionistPhone?: string;
+  assignedReceptionistEmail?: string;
+  assignedAt?: string;
+  assignedBy?: string;
+  lastUpdatedBy?: string;
+  lastUpdatedRole?: string;
+  lastUpdatedAt?: string;
+  receptionistActionNote?: string;
   remarksHistory: RemarkEntry[];
 }
 
 export const INITIAL_LEADS: Lead[] = [];
 
+import { MSI_COURSE_MENU_OPTIONS } from '@/lib/constants';
+
 export const COURSES_LIST = [
   'All Courses',
-  'CLAT 2027 (2-Yr Class)',
-  "Judiciary Foundation '26",
-  'UPSC Law Optional',
-  'PU Law 3-Yr Entrance',
-  'CLAT 1-Yr Crash Course',
-  'CLAT 2028 Foundation',
-  'Judiciary Weekend',
+  ...MSI_COURSE_MENU_OPTIONS,
 ];
 
 export const SOURCES_LIST = [

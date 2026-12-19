@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { MSI_COURSE_MENU_OPTIONS } from '@/lib/constants';
 import {
   LayoutDashboard,
   Users,
@@ -100,6 +101,7 @@ import FeeReceiptModal from '@/components/student/FeeReceiptModal';
 import ThemeToggle from '@/components/glass/ThemeToggle';
 import HomePopupManager from '@/components/super-admin/HomePopupManager';
 import PublicLiveManager from '@/components/super-admin/PublicLiveManager';
+import TopTickerManager from '@/components/super-admin/TopTickerManager';
 
 
 type AdminTab =
@@ -112,7 +114,8 @@ type AdminTab =
   | 'transactions'
   | 'marketing'
   | 'homePopup'
-  | 'publicLive';
+  | 'publicLive'
+  | 'topTicker';
 
 interface RegisteredStudent {
   id: string;
@@ -223,11 +226,12 @@ export default function SuperAdminMasterDashboard() {
   const [newLeadName, setNewLeadName] = useState('');
   const [newLeadMobile, setNewLeadMobile] = useState('');
   const [newLeadLocation, setNewLeadLocation] = useState('Chandigarh / Mohali');
-  const [newLeadCourse, setNewLeadCourse] = useState('PCS-J Punjab Judicial Services');
+  const [newLeadCourse, setNewLeadCourse] = useState<string>(MSI_COURSE_MENU_OPTIONS[0]);
   const [newLeadSource, setNewLeadSource] = useState('Meta Ads (Facebook/Instagram)');
-  const [newLeadAgent, setNewLeadAgent] = useState('Harshit (Reception Desk)');
+  const [newLeadAgent, setNewLeadAgent] = useState('');
   const [newLeadNotes, setNewLeadNotes] = useState('');
   const [isSubmittingLead, setIsSubmittingLead] = useState(false);
+  const [leadAuditTarget, setLeadAuditTarget] = useState<Lead | null>(null);
 
   // 4a. Receptionist Staff Management
   const [receptionists, setReceptionists] = useState<ReceptionistRecord[]>([]);
@@ -970,12 +974,9 @@ export default function SuperAdminMasterDashboard() {
     try {
       const selectedAgent =
         newLeadAgent === 'Auto Round-Robin Distribution'
-          ? [
-              'Harshit (Reception Desk)',
-              'Counselor Priya (Law Admissions Desk)',
-              'Counselor Rohit (Judiciary Services Desk)',
-              'Counselor Simran (CLAT & Entrance Desk)',
-            ][Math.floor(Math.random() * 4)]
+          ? receptionists.length > 0
+            ? receptionists[Math.floor(Math.random() * receptionists.length)].name
+            : ''
           : newLeadAgent;
 
       const res = await fetch('/api/admin/leads', {
@@ -1100,12 +1101,7 @@ export default function SuperAdminMasterDashboard() {
     setIsImportingBulk(true);
     try {
       const lines = bulkLeadsText.trim().split('\n').filter((l) => l.trim().length > 0);
-      const telecallersList = [
-        'Harshit (Reception Desk)',
-        'Counselor Priya (Law Admissions Desk)',
-        'Counselor Rohit (Judiciary Services Desk)',
-        'Counselor Simran (CLAT & Entrance Desk)',
-      ];
+      const telecallersList = receptionists.map((r) => r.name);
 
       const parsedLeads: any[] = [];
       for (let i = 0; i < lines.length; i++) {
@@ -3567,6 +3563,23 @@ export default function SuperAdminMasterDashboard() {
                 YT
               </span>
             </button>
+
+            <button
+              onClick={() => setActiveTab('topTicker')}
+              className={`w-full flex items-center justify-between px-3 py-2 rounded-xl transition-colors text-left cursor-pointer ${
+                activeTab === 'topTicker'
+                  ? 'bg-[#E8EEFF] text-[#89190E] font-bold shadow-xs'
+                  : 'text-[#58413D] hover:bg-[#F0F3FF] hover:text-[#071B37]'
+              }`}
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <Sparkles className="w-4 h-4 shrink-0" />
+                <span className="truncate">Top Ticker Bar</span>
+              </div>
+              <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">
+                BAR
+              </span>
+            </button>
           </div>
         </div>
 
@@ -4758,10 +4771,33 @@ export default function SuperAdminMasterDashboard() {
                                 </div>
                               </td>
                               <td className="py-3.5 px-4 text-slate-700 dark:text-slate-300 font-medium">
-                                {ld.agent}
+                                {!ld.agent || (ld.agent === 'Harshit (Reception Desk)' && !ld.assignedReceptionistName) ? (
+                                  <span className="text-slate-400">—</span>
+                                ) : (
+                                  ld.agent
+                                )}
                               </td>
-                              <td className="py-3.5 px-4 text-slate-500 dark:text-slate-400 max-w-xs truncate">
-                                {ld.latestRemark}
+                              <td className="py-3.5 px-4 text-slate-500 dark:text-slate-400 max-w-xs">
+                                <p className="truncate text-xs text-slate-700 dark:text-slate-200 font-medium">
+                                  {ld.latestRemark}
+                                </p>
+                                <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                                  {ld.lastUpdatedBy && (
+                                    <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20 text-[10px] font-bold">
+                                      Updated by {ld.lastUpdatedBy} ({ld.lastUpdatedRole || 'Reception'})
+                                    </span>
+                                  )}
+                                  {Array.isArray(ld.remarksHistory) && ld.remarksHistory.length > 0 && (
+                                    <button
+                                      type="button"
+                                      onClick={() => setLeadAuditTarget(ld)}
+                                      className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20 text-[10px] font-bold cursor-pointer transition-colors"
+                                    >
+                                      <Eye className="w-2.5 h-2.5" />
+                                      <span>Remarks ({ld.remarksHistory.length})</span>
+                                    </button>
+                                  )}
+                                </div>
                               </td>
                               <td className="py-3.5 px-4 text-right">
                                 <button
@@ -7175,10 +7211,11 @@ export default function SuperAdminMasterDashboard() {
                     onChange={(e) => setNewLeadCourse(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8DCCB] text-xs text-[#10233F] focus:outline-none focus:border-[#89190E]"
                   >
-                    <option value="PCS-J Punjab Judicial Services">PCS-J Punjab Judicial Services</option>
-                    <option value="CLAT 2027 (2-Yr Class)">CLAT 2027 (2-Yr Class)</option>
-                    <option value="CLAT 2026 (1-Yr Target)">CLAT 2026 (1-Yr Target)</option>
-                    <option value="Judiciary Mains Answer Writing">Judiciary Mains Answer Writing</option>
+                    {MSI_COURSE_MENU_OPTIONS.map((course) => (
+                      <option key={course} value={course}>
+                        {course}
+                      </option>
+                    ))}
                   </select>
                 </div>
               </div>
@@ -7213,11 +7250,12 @@ export default function SuperAdminMasterDashboard() {
                     onChange={(e) => setNewLeadAgent(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8DCCB] text-xs text-[#10233F] focus:outline-none focus:border-[#89190E]"
                   >
-                    <option value="Harshit (Reception Desk)">Harshit (Reception Desk)</option>
-                    <option value="Counselor Priya (Law Admissions Desk)">Counselor Priya (Law Admissions Desk)</option>
-                    <option value="Counselor Rohit (Judiciary Services Desk)">Counselor Rohit (Judiciary Services Desk)</option>
-                    <option value="Counselor Simran (CLAT & Entrance Desk)">Counselor Simran (CLAT & Entrance Desk)</option>
-                    <option value="Auto Round-Robin Distribution">Auto Round-Robin (Equal Distribution)</option>
+                    <option value="">Unassigned (Blank)</option>
+                    {receptionists.map((r) => (
+                      <option key={r.id} value={r.name}>
+                        {r.name} ({r.phone})
+                      </option>
+                    ))}
                   </select>
                 </div>
               </div>
@@ -9854,6 +9892,85 @@ export default function SuperAdminMasterDashboard() {
       {activeTab === 'publicLive' && (
         <div className="p-6 sm:p-8">
           <PublicLiveManager />
+        </div>
+      )}
+
+      {/* ================================================================ */}
+      {/* TAB: WEBSITE CONTENT -> TOP TICKER BAR                           */}
+      {/* ================================================================ */}
+      {activeTab === 'topTicker' && (
+        <div className="p-6 sm:p-8">
+          <TopTickerManager />
+        </div>
+      )}
+
+      {/* ================================================================ */}
+      {/* MODAL: LEAD REMARK & RECEPTIONIST CHANGE HISTORY                 */}
+      {/* ================================================================ */}
+      {leadAuditTarget && (
+        <div
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setLeadAuditTarget(null)}
+        >
+          <div
+            className="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-6 border border-[#E8DCCB] dark:border-white/10 shadow-2xl max-h-[85vh] flex flex-col"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-200 dark:border-white/10">
+              <div>
+                <h3 className="text-base font-serif font-bold text-[#10233F] dark:text-white">
+                  Lead Remarks &amp; Change Trail
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  {leadAuditTarget.name} • {leadAuditTarget.mobile} • Assigned: <strong>{leadAuditTarget.agent}</strong>
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setLeadAuditTarget(null)}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {leadAuditTarget.receptionistActionNote && (
+              <div className="mt-3 px-3 py-2 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/20 text-xs text-amber-900 dark:text-amber-200 font-semibold">
+                {leadAuditTarget.receptionistActionNote}
+              </div>
+            )}
+
+            <div className="mt-4 space-y-2.5 overflow-y-auto pr-1">
+              {Array.isArray(leadAuditTarget.remarksHistory) && leadAuditTarget.remarksHistory.length > 0 ? (
+                leadAuditTarget.remarksHistory.map((rem, idx) => (
+                  <div
+                    key={rem.id || idx}
+                    className="p-3 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs space-y-1"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bold text-[#89190E] dark:text-[#EFC988]">
+                        {rem.author || 'Staff'}
+                      </span>
+                      <span className="text-[10px] text-slate-400">{rem.timestamp}</span>
+                    </div>
+                    <p className="text-slate-700 dark:text-slate-200">{rem.text}</p>
+                    <div className="flex items-center gap-2 pt-0.5 text-[10px] text-slate-500">
+                      <span className="px-1.5 py-0.5 rounded bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 font-semibold">
+                        Status: {rem.leadStatus}
+                      </span>
+                      {rem.outcome && (
+                        <span className="px-1.5 py-0.5 rounded bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10">
+                          {rem.outcome}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <p className="text-xs text-slate-500 text-center py-6">No remarks logged yet.</p>
+              )}
+            </div>
+          </div>
         </div>
       )}
     </div>

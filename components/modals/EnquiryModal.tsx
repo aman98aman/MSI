@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { X, Send, CheckCircle2 } from 'lucide-react';
 import Image from 'next/image';
+import { MSI_COURSE_MENU_OPTIONS } from '@/lib/constants';
 
 interface EnquiryModalProps {
   isOpen: boolean;
@@ -17,13 +18,35 @@ export default function EnquiryModal({ isOpen, onClose, initialCourse }: Enquiry
     name: '',
     email: '',
     phone: '',
-    course: 'PCS J — Punjab Civil Judge Coaching',
+    course: MSI_COURSE_MENU_OPTIONS[0] as string,
     message: '',
   });
 
   useEffect(() => {
     if (initialCourse) {
-      setFormData((prev) => ({ ...prev, course: initialCourse }));
+      const upper = initialCourse.toUpperCase();
+      const matched =
+        MSI_COURSE_MENU_OPTIONS.find((opt) => opt.toUpperCase() === upper) ||
+        (upper.includes('CLAT') && upper.includes('PG')
+          ? 'CLAT (PG)'
+          : upper.includes('CLAT')
+            ? 'CLAT (UG)'
+            : upper.includes('AILET')
+              ? 'AILET'
+              : upper.includes('SLAT')
+                ? 'SLAT'
+                : upper.includes('CUET')
+                  ? 'CUET'
+                  : upper.includes('UGC') || upper.includes('NET')
+                    ? 'UGC NET (LAW)'
+                    : upper.includes('AIBE')
+                      ? 'AIBE'
+                      : upper.includes('ADA') || upper.includes('APO')
+                        ? 'ADA / APO'
+                        : upper.includes('PU') || upper.includes('DU') || upper.includes('KU')
+                          ? 'PU/ DU/ KU (LAW) ENTRANCE EXAM'
+                          : MSI_COURSE_MENU_OPTIONS[0]);
+      setFormData((prev) => ({ ...prev, course: matched }));
     }
   }, [initialCourse, isOpen]);
 
@@ -150,14 +173,11 @@ export default function EnquiryModal({ isOpen, onClose, initialCourse }: Enquiry
               onChange={(e) => setFormData({ ...formData, course: e.target.value })}
               className="w-full px-4 py-2.5 bg-white border border-[#E8DCCB] rounded-xl text-sm text-[#10233F] focus:outline-none focus:border-[#89190E] focus:ring-1 focus:ring-[#89190E] transition-all"
             >
-              <option value="PCS J — Punjab Civil Judge Coaching">PCS J — Punjab Civil Judge Coaching</option>
-              <option value="CLAT & AILET — Law Entrance Coaching">CLAT & AILET — Law Entrance Coaching</option>
-              <option value="PU Law Entrance Exam Coaching">PU Law Entrance Exam Coaching</option>
-              <option value="UGC NET — Law (Paper 1 & Paper 2)">UGC NET — Law (Paper 1 & Paper 2)</option>
-              <option value="HPS J — Himachal Pradesh Judicial Services">HPS J — Himachal Pradesh Judicial Services</option>
-              <option value="LLM Entrance Coaching (NLU & State Universities)">LLM Entrance Coaching (NLU & State Universities)</option>
-              <option value="CLAT — 5 Year Integrated Law (NLUs)">CLAT — 5 Year Integrated Law (NLUs)</option>
-              <option value="AIBE & Judicial Foundation">AIBE & Judicial Foundation</option>
+              {MSI_COURSE_MENU_OPTIONS.map((course) => (
+                <option key={course} value={course}>
+                  {course}
+                </option>
+              ))}
             </select>
           </div>
 

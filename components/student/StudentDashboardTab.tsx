@@ -547,7 +547,11 @@ export default function StudentDashboardTab({
           </p>
           <div className="mt-3 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 flex items-center space-x-1">
             <Clock className="w-3.5 h-3.5" />
-            <span>Next: 09:30 AM (CrPC)</span>
+            <span>
+              {upcomingClasses.length > 0
+                ? `Next: ${upcomingClasses[0].time}`
+                : 'No upcoming lectures'}
+            </span>
           </div>
         </GlassCard>
 
@@ -965,7 +969,12 @@ export default function StudentDashboardTab({
             </div>
 
             <div className="space-y-3 mt-4">
-              {upcomingClasses.map((cls) => (
+              {upcomingClasses.length === 0 ? (
+                <div className="p-6 rounded-2xl border border-dashed border-slate-200 dark:border-white/10 text-center text-xs text-slate-500 dark:text-slate-400">
+                  No classes scheduled right now. Live &amp; upcoming lectures scheduled by your faculty will appear here.
+                </div>
+              ) : (
+                upcomingClasses.map((cls) => (
                 <div
                   key={cls.id}
                   className={`p-4 rounded-2xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
@@ -1014,7 +1023,8 @@ export default function StudentDashboardTab({
                     )}
                   </div>
                 </div>
-              ))}
+                ))
+              )}
             </div>
           </GlassCard>
 

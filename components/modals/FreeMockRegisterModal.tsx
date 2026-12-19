@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import Image from 'next/image';
 import PdfViewerModal from '@/components/modals/PdfViewerModal';
+import { MSI_COURSE_MENU_OPTIONS } from '@/lib/constants';
 
 interface FreeMockRegisterModalProps {
   isOpen: boolean;
@@ -34,7 +35,7 @@ export default function FreeMockRegisterModal({
   const [fullName, setFullName] = useState('');
   const [mobile, setMobile] = useState('');
   const [email, setEmail] = useState('');
-  const [stream, setStream] = useState('CLAT UG — 5-Year Integrated Law');
+  const [stream, setStream] = useState<string>(MSI_COURSE_MENU_OPTIONS[0]);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [confirmedUid, setConfirmedUid] = useState<string | null>(null);
@@ -283,21 +284,11 @@ export default function FreeMockRegisterModal({
                     onChange={(e) => setStream(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl bg-[#10233F] border border-white/20 text-white text-xs sm:text-sm focus:outline-none focus:border-amber-400"
                   >
-                    <option value="CLAT UG — 5-Year Integrated Law">
-                      CLAT UG — 5-Year Integrated Law (NLUs)
-                    </option>
-                    <option value="CLAT PG — LL.M. Entrance 2027">
-                      CLAT PG — LL.M. Entrance 2027
-                    </option>
-                    <option value="PCS J — Judiciary (Civil Judge)">
-                      PCS J — Judiciary (Civil Judge)
-                    </option>
-                    <option value="AILET — NLU Delhi Specialized">
-                      AILET — National Law University Delhi
-                    </option>
-                    <option value="PU Law Entrance — 3-Yr & 5-Yr LL.B">
-                      PU Law Entrance (Panjab University Chandigarh)
-                    </option>
+                    {MSI_COURSE_MENU_OPTIONS.map((course) => (
+                      <option key={course} value={course}>
+                        {course}
+                      </option>
+                    ))}
                   </select>
                 </div>
 

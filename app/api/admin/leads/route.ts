@@ -191,7 +191,7 @@ export async function POST(req: NextRequest) {
           status: resolvedStatus,
           latestRemark: (raw.notes || `Imported via Bulk Excel / CSV Upload [Status: ${resolvedStatus}]`).trim(),
           fullRemark: (raw.notes || `Candidate profile imported via Excel / CSV batch dispatch (${resolvedStatus}).`).trim(),
-          agent: raw.agent || 'Harshit (Reception Desk)',
+          agent: raw.agent || '',
           remarksHistory: [
             {
               id: `rem-${Date.now()}-${idx}`,
@@ -250,7 +250,7 @@ export async function POST(req: NextRequest) {
               receivedDate: 'Just now (Instant)',
               status: 'New',
               latestRemark: `Instant Lead from Meta Ad Campaign: ${val?.ad_name || 'Campaign 2026'}`,
-              agent: 'Harshit (Reception Desk)',
+              agent: '',
               remarksHistory: [
                 {
                   id: `rem-meta-${Date.now()}`,
@@ -303,7 +303,7 @@ export async function POST(req: NextRequest) {
       status: resolvedStatus,
       latestRemark: notes?.trim() || 'Inbound lead entered via Super Admin Master Console.',
       fullRemark: notes?.trim() || 'Inbound inquiry routed directly to Reception & Telecalling desk.',
-      agent: agent || 'Harshit (Reception Desk)',
+      agent: agent || '',
       remarksHistory: [
         {
           id: `rem-${Date.now()}`,

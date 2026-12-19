@@ -99,16 +99,9 @@ interface ExcelLeadManagerModalProps {
   existingLeads?: Lead[];
 }
 
-const COURSES_OPTIONS = [
-  'PCS-J Punjab Judicial Services',
-  'CLAT 2027 (2-Yr Class)',
-  'CLAT 2026 (1-Yr Target)',
-  'Judiciary Mains Answer Writing',
-  'PU Law 3-Yr Entrance',
-  'CLAT 2028 Foundation',
-  'UPSC Law Optional',
-  'Judiciary Weekend',
-];
+import { MSI_COURSE_MENU_OPTIONS } from '@/lib/constants';
+
+const COURSES_OPTIONS: string[] = [...MSI_COURSE_MENU_OPTIONS];
 
 const SOURCE_OPTIONS = [
   'Meta Ads (Facebook/Instagram)',
@@ -122,11 +115,7 @@ const SOURCE_OPTIONS = [
 ];
 
 const AGENT_OPTIONS = [
-  'Auto Round-Robin Distribution',
-  'Harshit (Reception Desk)',
-  'Counselor Priya (Law Admissions Desk)',
-  'Counselor Rohit (Judiciary Services Desk)',
-  'Counselor Simran (CLAT & Entrance Desk)',
+  'Unassigned (Blank)',
 ];
 
 function createEmptyRow(idx?: number): ExcelLeadRow {
@@ -160,7 +149,7 @@ export default function ExcelLeadManagerModal({
       targetCourse: 'PCS-J Punjab Judicial Services',
       source: 'Meta Ads (Facebook/Instagram)',
       status: 'Follow-up',
-      agent: 'Harshit (Reception Desk)',
+      agent: '',
       notes: 'High intent candidate, requested scholarship details',
     },
     {
@@ -478,17 +467,10 @@ export default function ExcelLeadManagerModal({
 
     setIsSubmitting(true);
     try {
-      const telecallersList = [
-        'Harshit (Reception Desk)',
-        'Counselor Priya (Law Admissions Desk)',
-        'Counselor Rohit (Judiciary Services Desk)',
-        'Counselor Simran (CLAT & Entrance Desk)',
-      ];
-
-      const payloadLeads = newRows.map((r, i) => {
+      const payloadLeads = newRows.map((r) => {
         const assignedAgent =
-          r.agent === 'Auto Round-Robin Distribution' || !r.agent.trim()
-            ? telecallersList[i % telecallersList.length]
+          r.agent === 'Unassigned (Blank)' || r.agent === 'Auto Round-Robin Distribution' || !r.agent.trim()
+            ? ''
             : r.agent;
 
         return {

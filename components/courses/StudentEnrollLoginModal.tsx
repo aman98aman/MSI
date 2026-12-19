@@ -17,6 +17,7 @@ import {
   BookOpen,
 } from 'lucide-react';
 import { MSICourse } from '@/lib/lmsStore';
+import { MSI_COURSE_MENU_OPTIONS } from '@/lib/constants';
 
 interface StudentEnrollLoginModalProps {
   isOpen: boolean;
@@ -42,7 +43,7 @@ export default function StudentEnrollLoginModal({
   const [signupName, setSignupName] = useState('');
   const [signupPhone, setSignupPhone] = useState('');
   const [signupPassword, setSignupPassword] = useState('');
-  const [signupStream, setSignupStream] = useState('PCS-J Punjab Judicial Services');
+  const [signupStream, setSignupStream] = useState<string>(MSI_COURSE_MENU_OPTIONS[0]);
   const [showSignupPassword, setShowSignupPassword] = useState(false);
 
   const [isLoading, setIsLoading] = useState(false);
@@ -399,10 +400,11 @@ export default function StudentEnrollLoginModal({
                   onChange={(e) => setSignupStream(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl border border-gray-200 bg-white text-xs text-[#10233F] focus:outline-none focus:border-[#89190E]"
                 >
-                  <option value="PCS-J Punjab Judicial Services">PCS-J Punjab Judicial Services</option>
-                  <option value="CLAT UG – 5 Year Integrated Law">CLAT UG – 5 Year Integrated Law</option>
-                  <option value="Higher Judicial Services (ADJ)">Higher Judicial Services (ADJ)</option>
-                  <option value="Judiciary Comprehensive Foundation">Judiciary Comprehensive Foundation</option>
+                  {MSI_COURSE_MENU_OPTIONS.map((course) => (
+                    <option key={course} value={course}>
+                      {course}
+                    </option>
+                  ))}
                 </select>
               </div>
 

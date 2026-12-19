@@ -5,6 +5,7 @@ import Image from 'next/image';
 import ThemeToggle from '@/components/glass/ThemeToggle';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { MSI_COURSE_MENU_OPTIONS } from '@/lib/constants';
 import {
   Smartphone,
   Lock,
@@ -43,7 +44,7 @@ export default function UnifiedLoginPage() {
   const [regName, setRegName] = useState('');
   const [regPhone, setRegPhone] = useState('');
   const [regEmail, setRegEmail] = useState('');
-  const [regStream, setRegStream] = useState('PCS-J Punjab Judicial Services');
+  const [regStream, setRegStream] = useState<string>(MSI_COURSE_MENU_OPTIONS[0]);
   const [regPassword, setRegPassword] = useState('');
   const [regConfirmPassword, setRegConfirmPassword] = useState('');
   const [showRegPassword, setShowRegPassword] = useState(false);
@@ -53,7 +54,7 @@ export default function UnifiedLoginPage() {
   const [otpStep, setOtpStep] = useState<OtpStep>('request');
   const [otpPhone, setOtpPhone] = useState('');
   const [studentFullName, setStudentFullName] = useState('');
-  const [selectedBatch, setSelectedBatch] = useState('PCS-J Punjab Judicial Services');
+  const [selectedBatch, setSelectedBatch] = useState<string>(MSI_COURSE_MENU_OPTIONS[0]);
   const [otpDigits, setOtpDigits] = useState<string[]>(['', '', '', '', '', '']);
   const [resendCountdown, setResendCountdown] = useState<number>(0);
   const [devOtpBadge, setDevOtpBadge] = useState<string | null>(null);
@@ -708,11 +709,11 @@ export default function UnifiedLoginPage() {
                   onChange={(e) => setRegStream(e.target.value)}
                   className="w-full h-11 px-3 rounded-xl border border-slate-200 dark:border-white/10 glass-input text-slate-900 dark:text-white text-xs font-medium focus:border-indigo-500 focus:outline-none focus:bg-white dark:focus:bg-slate-900 transition-all"
                 >
-                  <option value="PCS-J Punjab Judicial Services">PCS-J Punjab Judicial Services</option>
-                  <option value="CLAT UG Foundation Batch">CLAT UG Foundation & Target Batch</option>
-                  <option value="AILET & All-India Law Entrances">AILET & Law Entrances</option>
-                  <option value="PU Law Entrance (3-Yr & 5-Yr)">PU Law Entrance (3-Yr & 5-Yr)</option>
-                  <option value="Judicial Services Foundation">Judicial Services Foundation</option>
+                  {MSI_COURSE_MENU_OPTIONS.map((course) => (
+                    <option key={course} value={course}>
+                      {course}
+                    </option>
+                  ))}
                 </select>
               </div>
 
@@ -862,10 +863,11 @@ export default function UnifiedLoginPage() {
                       onChange={(e) => setSelectedBatch(e.target.value)}
                       className="w-full h-11 px-3 rounded-xl border border-slate-200 dark:border-white/10 glass-input text-slate-900 dark:text-white text-xs font-medium focus:border-indigo-500 focus:outline-none focus:bg-white dark:focus:bg-slate-900 transition-all"
                     >
-                      <option value="PCS-J Punjab Judicial Services">PCS-J Punjab Judicial Services</option>
-                      <option value="CLAT UG Foundation Batch">CLAT UG Foundation & Target Batch</option>
-                      <option value="AILET & All-India Law Entrances">AILET & Law Entrances</option>
-                      <option value="PU Law Entrance (3-Yr & 5-Yr)">PU Law Entrance (3-Yr & 5-Yr)</option>
+                      {MSI_COURSE_MENU_OPTIONS.map((course) => (
+                        <option key={course} value={course}>
+                          {course}
+                        </option>
+                      ))}
                     </select>
                   </div>
 

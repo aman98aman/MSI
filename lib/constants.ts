@@ -13,6 +13,19 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Contact', href: '/contact' },
 ];
 
+export const MSI_COURSE_MENU_OPTIONS = [
+  'PCS (J)',
+  'CLAT (UG)',
+  'CLAT (PG)',
+  'SLAT',
+  'CUET',
+  'AILET',
+  'PU/ DU/ KU (LAW) ENTRANCE EXAM',
+  'UGC NET (LAW)',
+  'AIBE',
+  'ADA / APO',
+] as const;
+
 export interface HeroSlide {
   id: number;
   image: string;

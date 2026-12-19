@@ -99,16 +99,9 @@ interface ExcelLeadManagerModalProps {
   existingLeads?: Lead[];
 }
 
-const COURSES_OPTIONS = [
-  'PCS-J Punjab Judicial Services',
-  'CLAT 2027 (2-Yr Class)',
-  'CLAT 2026 (1-Yr Target)',
-  'Judiciary Mains Answer Writing',
-  'PU Law 3-Yr Entrance',
-  'CLAT 2028 Foundation',
-  'UPSC Law Optional',
-  'Judiciary Weekend',
-];
+import { MSI_COURSE_MENU_OPTIONS } from '@/lib/constants';
+
+const COURSES_OPTIONS: string[] = [...MSI_COURSE_MENU_OPTIONS];
 
 const SOURCE_OPTIONS = [
   'Meta Ads (Facebook/Instagram)',

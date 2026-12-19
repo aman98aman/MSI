@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { MSI_COURSE_MENU_OPTIONS } from '@/lib/constants';
 import {
   LayoutDashboard,
   Users,
@@ -223,7 +224,7 @@ export default function SuperAdminMasterDashboard() {
   const [newLeadName, setNewLeadName] = useState('');
   const [newLeadMobile, setNewLeadMobile] = useState('');
   const [newLeadLocation, setNewLeadLocation] = useState('Chandigarh / Mohali');
-  const [newLeadCourse, setNewLeadCourse] = useState('PCS-J Punjab Judicial Services');
+  const [newLeadCourse, setNewLeadCourse] = useState<string>(MSI_COURSE_MENU_OPTIONS[0]);
   const [newLeadSource, setNewLeadSource] = useState('Meta Ads (Facebook/Instagram)');
   const [newLeadAgent, setNewLeadAgent] = useState('Harshit (Reception Desk)');
   const [newLeadNotes, setNewLeadNotes] = useState('');
@@ -7175,10 +7176,11 @@ export default function SuperAdminMasterDashboard() {
                     onChange={(e) => setNewLeadCourse(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8DCCB] text-xs text-[#10233F] focus:outline-none focus:border-[#89190E]"
                   >
-                    <option value="PCS-J Punjab Judicial Services">PCS-J Punjab Judicial Services</option>
-                    <option value="CLAT 2027 (2-Yr Class)">CLAT 2027 (2-Yr Class)</option>
-                    <option value="CLAT 2026 (1-Yr Target)">CLAT 2026 (1-Yr Target)</option>
-                    <option value="Judiciary Mains Answer Writing">Judiciary Mains Answer Writing</option>
+                    {MSI_COURSE_MENU_OPTIONS.map((course) => (
+                      <option key={course} value={course}>
+                        {course}
+                      </option>
+                    ))}
                   </select>
                 </div>
               </div>

@@ -99,7 +99,7 @@ export default function HomePage() {
   const [isEnquiryOpen, setIsEnquiryOpen] = useState(false);
   const [isVideoOpen, setIsVideoOpen] = useState(false);
   const [isFreeMockOpen, setIsFreeMockOpen] = useState(false);
-  const [selectedCourse, setSelectedCourse] = useState('PCS J — Punjab Civil Judge Coaching');
+  const [selectedCourse, setSelectedCourse] = useState('PCS (J)');
   const [dynamicCourses, setDynamicCourses] = useState<MSICourse[]>([]);
 
   // Synchronize courses dynamically from local store & server disk

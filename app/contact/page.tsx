@@ -9,6 +9,7 @@ import PageHero from '@/components/ui/PageHero';
 import Reveal from '@/components/ui/Reveal';
 import SectionHeading from '@/components/ui/SectionHeading';
 import ContactCardsSection from '@/components/contact/ContactCardsSection';
+import { MSI_COURSE_MENU_OPTIONS } from '@/lib/constants';
 import {
   MapPin,
   Phone,
@@ -36,7 +37,7 @@ export default function ContactPage() {
     name: '',
     email: '',
     phone: '',
-    program: 'PCS J — Punjab Civil Judge Coaching',
+    program: MSI_COURSE_MENU_OPTIONS[0] as string,
     message: '',
   });
 
@@ -165,12 +166,11 @@ export default function ContactPage() {
                         onChange={(e) => setFormData({ ...formData, program: e.target.value })}
                         className="w-full h-11 px-4 bg-[#FFF9EF] border border-[#E8DCCB] rounded-xl text-sm focus:outline-none focus:border-[#89190E] focus:ring-1 focus:ring-[#89190E]/20 transition-all"
                       >
-                        <option value="PCS J — Punjab Civil Judge Coaching">PCS J — Punjab Civil Judge Coaching</option>
-                        <option value="CLAT & AILET — Law Entrance Coaching">CLAT & AILET — Law Entrance Coaching</option>
-                        <option value="PU Law Entrance Exam Coaching">PU Law Entrance Exam Coaching</option>
-                        <option value="CLAT — 5 Year Integrated Law (NLUs)">CLAT — 5 Year Integrated Law (NLUs)</option>
-                        <option value="UGC NET — Law (Paper 1 & Paper 2)">UGC NET — Law (Paper 1 & Paper 2)</option>
-                        <option value="AIBE & Judicial Foundation">AIBE & Judicial Foundation</option>
+                        {MSI_COURSE_MENU_OPTIONS.map((course) => (
+                          <option key={course} value={course}>
+                            {course}
+                          </option>
+                        ))}
                       </select>
                     </div>
                   </div>

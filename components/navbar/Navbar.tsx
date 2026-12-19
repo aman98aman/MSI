@@ -47,16 +47,21 @@ export default function Navbar({ onOpenEnquiry }: NavbarProps) {
     liveText: string;
     liveBadge: string;
     liveLink: string;
+    items?: Array<{ id?: string; icon: string; text: string; isMockCta?: boolean; href?: string }>;
   } | null>(null);
   const [showPublicLiveMenu, setShowPublicLiveMenu] = useState(false);
 
   useEffect(() => {
-    fetch('/api/live-ticker')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (d?.success && d.config) setLiveTicker(d.config);
-      })
-      .catch(() => {});
+    const fetchLiveTicker = () => {
+      fetch('/api/live-ticker', { cache: 'no-store' })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (d?.success && d.config) setLiveTicker(d.config);
+        })
+        .catch(() => {});
+    };
+    fetchLiveTicker();
+    window.addEventListener('msi_live_ticker_updated', fetchLiveTicker);
 
     const fetchPublicLive = () => {
       fetch('/api/public-live')
@@ -68,7 +73,10 @@ export default function Navbar({ onOpenEnquiry }: NavbarProps) {
     };
     fetchPublicLive();
     window.addEventListener('msi_public_live_updated', fetchPublicLive);
-    return () => window.removeEventListener('msi_public_live_updated', fetchPublicLive);
+    return () => {
+      window.removeEventListener('msi_live_ticker_updated', fetchLiveTicker);
+      window.removeEventListener('msi_public_live_updated', fetchPublicLive);
+    };
   }, []);
 
   // Logged in user detection
@@ -182,6 +190,7 @@ export default function Navbar({ onOpenEnquiry }: NavbarProps) {
   };
 
   const activeTickerItems = React.useMemo(() => {
+    const baseItems = Array.isArray(liveTicker?.items) ? liveTicker.items : MSI_TICKER_ITEMS;
     if (liveTicker?.isLive && liveTicker.liveText) {
       const liveEntry = {
         icon: '🔴',
@@ -189,25 +198,20 @@ export default function Navbar({ onOpenEnquiry }: NavbarProps) {
         isLiveBroadcast: true,
         href: liveTicker.liveLink || '/exam',
       };
-      // Alternate Super Admin Live broadcast with Free Mock Test & MSI items continuously
-      return [
-        liveEntry,
-        MSI_TICKER_ITEMS[0],
-        liveEntry,
-        MSI_TICKER_ITEMS[1],
-        liveEntry,
-        MSI_TICKER_ITEMS[2],
-        MSI_TICKER_ITEMS[3],
-        liveEntry,
-        MSI_TICKER_ITEMS[6],
-        MSI_TICKER_ITEMS[8],
-      ];
+      if (baseItems.length === 0) return [liveEntry];
+      // Interleave Super Admin Live broadcast with managed ticker items
+      const combined: any[] = [];
+      baseItems.forEach((item, idx) => {
+        if (idx % 2 === 0) combined.push(liveEntry);
+        combined.push(item);
+      });
+      return combined;
     }
-    return MSI_TICKER_ITEMS;
+    return baseItems;
   }, [liveTicker]);
 
   const handleTickerClick = (item: any) => {
-    if (item.isLiveBroadcast && item.href) {
+    if ((item.isLiveBroadcast || item.href) && item.href) {
       window.location.href = item.href;
       return;
     }
@@ -218,9 +222,12 @@ export default function Navbar({ onOpenEnquiry }: NavbarProps) {
     onOpenEnquiry?.();
   };
 
+  const hasTicker = activeTickerItems.length > 0;
+
   return (
     <>
       {/* ── TOP ANNOUNCEMENT TICKER (Continuous Infinite Loop for MSI) ─────── */}
+      {hasTicker && (
       <div className="fixed top-0 left-0 right-0 z-50 h-7 sm:h-8 bg-[#091524] text-white flex items-center overflow-hidden border-b border-[#EFC988]/25 shadow-xs select-none">
         <div className="marquee-container w-full">
           <div className="marquee-track flex items-center whitespace-nowrap space-x-8 py-1">
@@ -262,11 +269,18 @@ export default function Navbar({ onOpenEnquiry }: NavbarProps) {
           </div>
         </div>
       </div>
+      )}
 
       {/* Main Floating Capsule Header */}
       <header
         className={`fixed left-0 right-0 z-40 flex justify-center pointer-events-none transition-all duration-400 ease-out ${
-          scrolled ? 'top-8 sm:top-10' : 'top-10 sm:top-12'
+          hasTicker
+            ? scrolled
+              ? 'top-8 sm:top-10'
+              : 'top-10 sm:top-12'
+            : scrolled
+              ? 'top-2 sm:top-3'
+              : 'top-3 sm:top-4'
         }`}
       >
         <div

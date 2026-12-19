@@ -11,19 +11,41 @@ const MONGO_DOC_ID = 'singleton';
 const DATA_DIR = path.join(process.cwd(), 'data');
 const CONFIG_FILE = path.join(DATA_DIR, 'live_ticker_config.json');
 
+export interface TickerItem {
+  id: string;
+  icon: string;
+  text: string;
+  isMockCta?: boolean;
+  href?: string;
+}
+
 export interface LiveTickerConfig {
   isLive: boolean;
   liveText: string;
   liveBadge: string;
   liveLink: string;
+  items: TickerItem[];
   updatedAt: string;
 }
+
+const DEFAULT_TICKER_ITEMS: TickerItem[] = [
+  { id: 't-1', icon: '📝', text: 'REGISTER FOR FREE MOCK TEST 2027 — CLICK TO APPLY', isMockCta: true },
+  { id: 't-2', icon: '⚖️', text: 'PREMIER INSTITUTE FOR PCS-J (JUDICIAL SERVICES)' },
+  { id: 't-3', icon: '🎯', text: 'REGISTER FOR FREE MOCK TEST — CLAT UG / PG, AILET & UGC NET LAW', isMockCta: true },
+  { id: 't-4', icon: '🚀', text: 'ADMISSIONS OPEN 2026–2027: JUDICIAL FOUNDATION & CLAT BATCHES' },
+  { id: 't-5', icon: '🏆', text: '500+ JUDICIAL OFFICERS, ADVOCATES & TOP NLU SELECTIONS' },
+  { id: 't-6', icon: '📝', text: 'REGISTER FOR FREE MOCK TEST — ONLINE CBT & INSTANT SCORECARD', isMockCta: true },
+  { id: 't-7', icon: '📍', text: 'CAMPUS: MONGA CITY CENTRE, KHARAR (CHANDIGARH TRICITY)' },
+  { id: 't-8', icon: '⭐', text: '1-ON-1 JUDICIAL MENTORSHIP & SPEED OMR SIMULATIONS' },
+  { id: 't-9', icon: '📞', text: 'ADMISSIONS HELPLINE: +91 79863 13013 / +91 96342 99858' },
+];
 
 const DEFAULT_TICKER_CONFIG: LiveTickerConfig = {
   isLive: false,
   liveText: 'REGISTER FOR FREE MOCK TEST 2027 — OFFICIAL ONLINE CBT & ANSWER KEY',
   liveBadge: 'LIVE',
   liveLink: '/exam',
+  items: DEFAULT_TICKER_ITEMS,
   updatedAt: new Date().toISOString(),
 };
 
@@ -70,11 +92,25 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json().catch(() => ({}));
+    const existingDisk = readFromDisk();
+    const sanitizedItems: TickerItem[] = Array.isArray(body.items)
+      ? body.items
+          .filter((item: any) => item && String(item.text || '').trim().length > 0)
+          .map((item: any, idx: number) => ({
+            id: String(item.id || `t-${Date.now()}-${idx}`),
+            icon: String(item.icon || '📢').trim() || '📢',
+            text: String(item.text || '').trim(),
+            ...(item.isMockCta ? { isMockCta: true } : {}),
+            ...(item.href && String(item.href).trim() ? { href: String(item.href).trim() } : {}),
+          }))
+      : existingDisk?.items ?? DEFAULT_TICKER_ITEMS;
+
     const updated: LiveTickerConfig = {
       isLive: Boolean(body.isLive),
       liveText: String(body.liveText || DEFAULT_TICKER_CONFIG.liveText).trim(),
       liveBadge: String(body.liveBadge || 'LIVE').trim().toUpperCase().slice(0, 16),
       liveLink: String(body.liveLink || '/exam').trim(),
+      items: sanitizedItems,
       updatedAt: new Date().toISOString(),
     };
 

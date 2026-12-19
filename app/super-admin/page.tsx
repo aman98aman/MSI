@@ -101,6 +101,7 @@ import FeeReceiptModal from '@/components/student/FeeReceiptModal';
 import ThemeToggle from '@/components/glass/ThemeToggle';
 import HomePopupManager from '@/components/super-admin/HomePopupManager';
 import PublicLiveManager from '@/components/super-admin/PublicLiveManager';
+import TopTickerManager from '@/components/super-admin/TopTickerManager';
 
 
 type AdminTab =
@@ -113,7 +114,8 @@ type AdminTab =
   | 'transactions'
   | 'marketing'
   | 'homePopup'
-  | 'publicLive';
+  | 'publicLive'
+  | 'topTicker';
 
 interface RegisteredStudent {
   id: string;
@@ -3566,6 +3568,23 @@ export default function SuperAdminMasterDashboard() {
               </div>
               <span className="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-bold">
                 YT
+              </span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab('topTicker')}
+              className={`w-full flex items-center justify-between px-3 py-2 rounded-xl transition-colors text-left cursor-pointer ${
+                activeTab === 'topTicker'
+                  ? 'bg-[#E8EEFF] text-[#89190E] font-bold shadow-xs'
+                  : 'text-[#58413D] hover:bg-[#F0F3FF] hover:text-[#071B37]'
+              }`}
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <Sparkles className="w-4 h-4 shrink-0" />
+                <span className="truncate">Top Ticker Bar</span>
+              </div>
+              <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">
+                BAR
               </span>
             </button>
           </div>
@@ -9856,6 +9875,15 @@ export default function SuperAdminMasterDashboard() {
       {activeTab === 'publicLive' && (
         <div className="p-6 sm:p-8">
           <PublicLiveManager />
+        </div>
+      )}
+
+      {/* ================================================================ */}
+      {/* TAB: WEBSITE CONTENT -> TOP TICKER BAR                           */}
+      {/* ================================================================ */}
+      {activeTab === 'topTicker' && (
+        <div className="p-6 sm:p-8">
+          <TopTickerManager />
         </div>
       )}
     </div>

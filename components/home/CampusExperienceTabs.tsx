@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import {
   BookOpen,
@@ -13,6 +13,8 @@ import {
   ArrowRight,
   Award,
   ExternalLink,
+  X,
+  Volume2,
 } from 'lucide-react';
 
 interface Facility {
@@ -131,6 +133,16 @@ export default function CampusExperienceTabs({
   ];
 
   const currentFacility = facilities.find((f) => f.id === activeTab) || facilities[0];
+  const [fullscreenVideoUrl, setFullscreenVideoUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!fullscreenVideoUrl) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setFullscreenVideoUrl(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [fullscreenVideoUrl]);
 
   return (
     <section className="py-24 px-6 sm:px-10 lg:px-16 max-w-[1380px] mx-auto select-none">
@@ -178,17 +190,32 @@ export default function CampusExperienceTabs({
         {/* Left Visual Media Showcase (7 cols) */}
         <div className="relative lg:col-span-7 h-[360px] sm:h-[460px] lg:h-[520px] overflow-hidden group bg-black">
           {currentFacility.videoUrl ? (
-            <div className="relative w-full h-full flex items-center justify-center bg-[#091524]">
+            <div
+              onClick={() => setFullscreenVideoUrl(currentFacility.videoUrl || null)}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setFullscreenVideoUrl(currentFacility.videoUrl || null);
+                }
+              }}
+              aria-label="Open full video with sound"
+              className="relative w-full h-full flex items-center justify-center bg-[#091524] cursor-pointer group/vid"
+            >
               <video
                 key={currentFacility.id}
                 src={currentFacility.videoUrl}
-                controls
                 autoPlay
                 loop
                 muted
                 playsInline
-                className="w-full h-full object-contain"
+                className="w-full h-full object-contain pointer-events-none"
               />
+              <div className="absolute bottom-4 left-4 z-20 inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#10233F]/90 group-hover/vid:bg-[#89190E] text-white text-xs font-bold border border-white/20 shadow-lg transition-colors">
+                <Volume2 className="w-4 h-4 text-[#EFC988]" />
+                <span>Click to Watch Full Video with Sound</span>
+              </div>
             </div>
           ) : (
             <>
@@ -254,18 +281,51 @@ export default function CampusExperienceTabs({
               <span>Schedule Institute Visit</span>
               <ArrowRight className="w-4 h-4" />
             </button>
-            <a
-              href="https://youtu.be/6qZ2zcsjidQ"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="h-11 px-5 rounded-xl bg-white hover:bg-[#FFF3DD] text-[#89190E] border border-[#89190E]/40 text-xs sm:text-sm font-semibold transition-all inline-flex items-center space-x-1.5"
+            <button
+              type="button"
+              onClick={() => setFullscreenVideoUrl(currentFacility.videoUrl || '/videos/msi-campus-tour.mp4')}
+              className="h-11 px-5 rounded-xl bg-white hover:bg-[#FFF3DD] text-[#89190E] border border-[#89190E]/40 text-xs sm:text-sm font-semibold transition-all inline-flex items-center space-x-1.5 cursor-pointer"
             >
-              <span>Open Video Tour</span>
-              <ExternalLink className="w-3.5 h-3.5" />
-            </a>
+              <Volume2 className="w-4 h-4" />
+              <span>Watch Full Video</span>
+            </button>
           </div>
         </div>
       </div>
+
+      {/* Fullscreen Video Modal with Sound */}
+      {fullscreenVideoUrl && (
+        <div
+          className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 animate-fadeIn"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Campus Tour Full Video"
+          onClick={() => setFullscreenVideoUrl(null)}
+        >
+          <button
+            type="button"
+            onClick={() => setFullscreenVideoUrl(null)}
+            aria-label="Close video"
+            className="fixed top-4 right-4 sm:top-6 sm:right-6 z-50 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/15 hover:bg-[#89190E] text-white text-xs font-bold border border-white/25 backdrop-blur-md shadow-xl transition-all cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+            <span>Close</span>
+          </button>
+
+          <div
+            className="relative max-w-5xl w-full flex items-center justify-center"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <video
+              src={fullscreenVideoUrl}
+              controls
+              autoPlay
+              playsInline
+              className="max-w-full max-h-[88vh] w-auto h-auto rounded-2xl shadow-2xl border border-white/15 bg-black object-contain"
+            />
+          </div>
+        </div>
+      )}
     </section>
   );
 }

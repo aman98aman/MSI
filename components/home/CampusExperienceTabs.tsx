@@ -178,7 +178,7 @@ export default function CampusExperienceTabs({
         {/* Left Visual Media Showcase (7 cols) */}
         <div className="relative lg:col-span-7 h-[360px] sm:h-[460px] lg:h-[520px] overflow-hidden group bg-black">
           {currentFacility.videoUrl ? (
-            <div className="relative w-full h-full">
+            <div className="relative w-full h-full flex items-center justify-center bg-[#091524]">
               <video
                 key={currentFacility.id}
                 src={currentFacility.videoUrl}
@@ -187,7 +187,7 @@ export default function CampusExperienceTabs({
                 loop
                 muted
                 playsInline
-                className="w-full h-full object-cover"
+                className="w-full h-full object-contain"
               />
             </div>
           ) : (

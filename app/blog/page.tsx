@@ -31,96 +31,14 @@ export default function BlogPage() {
   const [activeCategory, setActiveCategory] = useState<'all' | 'judiciary' | 'clat' | 'pu-law' | 'legal-insights'>('all');
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [newsletterSubmitted, setNewsletterSubmitted] = useState(false);
-
-const INITIAL_ARTICLES: Article[] = [
-    {
-      id: 1,
-      slug: 'cracking-pcs-judicial-services-strategy',
-      title: 'Cracking PCS (Judicial Services): Strategy, Judgment Writing & High Court Precedents',
-      category: 'judiciary',
-      categoryLabel: 'Judicial Services',
-      date: 'September 2026',
-      readTime: '6 min read',
-      excerpt: 'A comprehensive roadmap for mastering Civil Law, Criminal Procedure, BNSS 2023, and scoring high in Mains judgment writing.',
-      author: 'Adv. Rajesh Kumar',
-      authorRole: 'Head — Judiciary & PCS J Division',
-      avatar: '/images/avatars/avatar-3.webp',
-      featured: true,
-    },
-    {
-      id: 2,
-      slug: 'national-moot-court-victory-msi-law-delegation',
-      title: 'National Moot Court Victory: MSI Law Delegation Triumphs on Constitutional Rights',
-      category: 'legal-insights',
-      categoryLabel: 'Legal Jurisprudence',
-      date: 'August 2026',
-      readTime: '6 min read',
-      excerpt: 'An inside look at our 5-year integrated law students formulating appellate arguments before a simulated 5-judge Supreme Court bench.',
-      author: 'Dr. Ekta Gahlawat',
-      authorRole: 'Faculty – Legal Studies, MSI',
-      avatar: '/images/avatars/avatar-2.webp',
-    },
-    {
-      id: 3,
-      slug: 'mastering-clat-passage-based-reasoning-gk',
-      title: 'Mastering CLAT & Law Entrance: Tackling Passage-Based Reasoning & High-Yield Legal GK',
-      category: 'clat',
-      categoryLabel: 'CLAT & NLUs',
-      date: 'August 2026',
-      readTime: '5 min read',
-      excerpt: 'Proven test strategies for scoring high in Critical Reasoning, Passage Mapping, and Static GK for NLU admissions.',
-      author: 'Ms. Riya Hooda',
-      authorRole: 'Faculty – Logical Reasoning',
-      avatar: '/images/avatars/avatar-5.webp',
-    },
-    {
-      id: 4,
-      slug: 'panjab-university-pu-law-entrance-breakdown',
-      title: 'Panjab University (PU) Law Entrance: 10-Year Paper Breakdown & High-Yield Strategy',
-      category: 'pu-law',
-      categoryLabel: 'PU Law Entrance',
-      date: 'July 2026',
-      readTime: '5 min read',
-      excerpt: 'Detailed analysis of Panjab University 3-Year & 5-Year Law entrance exam patterns, cutoff trends, and high-frequency topics.',
-      author: 'Mr. Anurag Dwivedi',
-      authorRole: 'Faculty – General Knowledge & Current Affairs',
-      avatar: '/images/avatars/avatar-1.webp',
-    },
-    {
-      id: 5,
-      slug: 'the-new-criminal-laws-bns-bnss-bsa-2023',
-      title: 'The New Criminal Laws (BNS, BNSS, BSA 2023): What Judicial & CLAT Aspirants Must Master',
-      category: 'judiciary',
-      categoryLabel: 'Judicial Services',
-      date: 'July 2026',
-      readTime: '7 min read',
-      excerpt: 'Examining key statutory shifts from IPC, CrPC, and Indian Evidence Act to the newly enacted Bharatiya Nyaya and Suraksha Sanhitas.',
-      author: 'Dr. Vikramaditya Sharma',
-      authorRole: 'Senior Professor of Procedural Law',
-      avatar: '/images/avatars/avatar-4.webp',
-    },
-    {
-      id: 6,
-      slug: 'how-to-approach-reading-comprehension-in-clat',
-      title: 'How to Approach Reading Comprehension in CLAT: Speed Mapping & Contextual Vocabulary',
-      category: 'clat',
-      categoryLabel: 'CLAT & NLUs',
-      date: 'June 2026',
-      readTime: '5 min read',
-      excerpt: 'Mastering the 450-word passage format with active annotation, eliminative reasoning, and argument structure breakdown.',
-      author: 'Ms. Shikha Singh',
-      authorRole: 'English Faculty, MSI',
-      avatar: '/images/avatars/avatar-2.webp',
-    },
-  ];
-
-  const [articles, setArticles] = useState<Article[]>(INITIAL_ARTICLES);
+  const [articles, setArticles] = useState<Article[]>([]);
+  const [loadingBlogs, setLoadingBlogs] = useState(true);
 
   useEffect(() => {
     fetch('/api/blogs')
       .then((r) => r.json())
       .then((data) => {
-        if (data.success && Array.isArray(data.blogs) && data.blogs.length > 0) {
+        if (data.success && Array.isArray(data.blogs)) {
           const mapped: Article[] = data.blogs.map((b: any, idx: number) => ({
             id: typeof b.id === 'number' ? b.id : idx + 1,
             slug: b.slug || b.urlRewrite || `article-${b.id || idx + 1}`,
@@ -136,9 +54,12 @@ const INITIAL_ARTICLES: Article[] = [
             featured: idx === 0,
           }));
           setArticles(mapped);
+        } else {
+          setArticles([]);
         }
       })
-      .catch((err) => console.warn('Could not load dynamic blogs:', err));
+      .catch((err) => console.warn('Could not load dynamic blogs:', err))
+      .finally(() => setLoadingBlogs(false));
   }, []);
 
   const featuredArticle = articles.find((a) => a.featured) || articles[0];
@@ -236,74 +157,92 @@ const INITIAL_ARTICLES: Article[] = [
           )}
 
           {/* Category Filter + Grid */}
-          <Reveal direction="up" className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-10">
-            <SectionHeading
-              eyebrow="All Articles"
-              title="Browse by Category"
-              align="left"
-              className="max-w-xs"
-            />
-            <div className="flex items-center flex-wrap gap-2 bg-white p-2 rounded-2xl border border-[#E8DCCB] shadow-xs overflow-x-auto">
-              {filters.map(({ key, label }) => (
-                <button
-                  key={key}
-                  onClick={() => setActiveCategory(key)}
-                  className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
-                    activeCategory === key ? 'bg-[#89190E] text-white shadow-sm' : 'text-[#526174] hover:text-[#10233F]'
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          </Reveal>
+          {articles.length > 0 ? (
+            <>
+              <Reveal direction="up" className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-10">
+                <SectionHeading
+                  eyebrow="All Articles"
+                  title="Browse by Category"
+                  align="left"
+                  className="max-w-xs"
+                />
+                <div className="flex items-center flex-wrap gap-2 bg-white p-2 rounded-2xl border border-[#E8DCCB] shadow-xs overflow-x-auto">
+                  {filters.map(({ key, label }) => (
+                    <button
+                      key={key}
+                      onClick={() => setActiveCategory(key)}
+                      className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
+                        activeCategory === key ? 'bg-[#89190E] text-white shadow-sm' : 'text-[#526174] hover:text-[#10233F]'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </Reveal>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-20">
-            {filteredArticles.map((article, idx) => (
-              <Reveal key={article.id} direction="up" delay={idx * 70}>
-                <Link
-                  href={`/blog/${article.slug}`}
-                  className="bg-white rounded-3xl p-8 border border-[#E8DCCB] shadow-sm hover:shadow-2xl transition-all duration-400 hover:-translate-y-2 flex flex-col justify-between group cursor-pointer h-full"
-                >
-                  <div>
-                    <div className="flex items-center justify-between mb-4">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#89190E] bg-[#FFF3DD] border border-[#F7E5BF] px-3 py-1 rounded-full">
-                        {article.categoryLabel}
-                      </span>
-                      <span className="text-xs text-[#526174] flex items-center">
-                        <Clock className="w-3.5 h-3.5 mr-1 text-[#89190E]" />
-                        {article.readTime}
-                      </span>
-                    </div>
-
-                    <h2 className="font-serif text-xl font-bold text-[#10233F] group-hover:text-[#89190E] transition-colors leading-snug mb-3">
-                      {article.title}
-                    </h2>
-                    <p className="text-xs sm:text-sm text-[#526174] leading-relaxed mb-6">{article.excerpt}</p>
-                  </div>
-
-                  <div className="pt-5 border-t border-[#E8DCCB]/80 flex items-center justify-between">
-                    <div className="flex items-center space-x-3">
-                      <div className="w-9 h-9 rounded-full overflow-hidden relative border border-[#EFC988] flex-shrink-0">
-                        <Image src={article.avatar} alt={article.author} fill className="object-cover" sizes="36px" />
-                      </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-20">
+                {filteredArticles.map((article, idx) => (
+                  <Reveal key={article.id} direction="up" delay={idx * 70}>
+                    <Link
+                      href={`/blog/${article.slug}`}
+                      className="bg-white rounded-3xl p-8 border border-[#E8DCCB] shadow-sm hover:shadow-2xl transition-all duration-400 hover:-translate-y-2 flex flex-col justify-between group cursor-pointer h-full"
+                    >
                       <div>
-                        <span className="font-bold text-xs text-[#10233F] block">{article.author}</span>
-                        <span className="text-[10px] text-[#526174] flex items-center">
-                          <Calendar className="w-2.5 h-2.5 mr-1" />
-                          {article.date}
+                        <div className="flex items-center justify-between mb-4">
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-[#89190E] bg-[#FFF3DD] border border-[#F7E5BF] px-3 py-1 rounded-full">
+                            {article.categoryLabel}
+                          </span>
+                          <span className="text-xs text-[#526174] flex items-center">
+                            <Clock className="w-3.5 h-3.5 mr-1 text-[#89190E]" />
+                            {article.readTime}
+                          </span>
+                        </div>
+
+                        <h2 className="font-serif text-xl font-bold text-[#10233F] group-hover:text-[#89190E] transition-colors leading-snug mb-3">
+                          {article.title}
+                        </h2>
+                        <p className="text-xs sm:text-sm text-[#526174] leading-relaxed mb-6">{article.excerpt}</p>
+                      </div>
+
+                      <div className="pt-5 border-t border-[#E8DCCB]/80 flex items-center justify-between">
+                        <div className="flex items-center space-x-3">
+                          <div className="w-9 h-9 rounded-full overflow-hidden relative border border-[#EFC988] flex-shrink-0">
+                            <Image src={article.avatar} alt={article.author} fill className="object-cover" sizes="36px" />
+                          </div>
+                          <div>
+                            <span className="font-bold text-xs text-[#10233F] block">{article.author}</span>
+                            <span className="text-[10px] text-[#526174] flex items-center">
+                              <Calendar className="w-2.5 h-2.5 mr-1" />
+                              {article.date}
+                            </span>
+                          </div>
+                        </div>
+                        <span className="text-xs text-[#89190E] font-bold flex items-center space-x-1 group-hover:translate-x-1 transition-transform">
+                          <span>Read</span>
+                          <ArrowRight className="w-3.5 h-3.5" />
                         </span>
                       </div>
-                    </div>
-                    <span className="text-xs text-[#89190E] font-bold flex items-center space-x-1 group-hover:translate-x-1 transition-transform">
-                      <span>Read</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </span>
-                  </div>
-                </Link>
-              </Reveal>
-            ))}
-          </div>
+                    </Link>
+                  </Reveal>
+                ))}
+              </div>
+            </>
+          ) : (
+            !loadingBlogs && (
+              <div className="mb-20 rounded-3xl bg-white border border-[#E8DCCB] p-10 sm:p-14 text-center shadow-sm">
+                <div className="w-14 h-14 rounded-2xl bg-[#FFF3DD] border border-[#F7E5BF] text-[#89190E] flex items-center justify-center mx-auto mb-4">
+                  <BookOpen className="w-7 h-7" />
+                </div>
+                <h2 className="font-serif text-2xl font-bold text-[#10233F] mb-2">
+                  No Articles Published Yet
+                </h2>
+                <p className="text-sm text-[#526174] max-w-md mx-auto">
+                  Scholarly dispatches, exam strategies, and institute updates published by MSI faculty will appear here.
+                </p>
+              </div>
+            )
+          )}
 
           {/* Newsletter Sign-up */}
           <Reveal direction="up">

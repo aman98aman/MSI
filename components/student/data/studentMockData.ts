@@ -233,64 +233,7 @@ export const ACTIVE_COURSES: ActiveCourse[] = [];
 // Timetable & Upcoming Classes (From Official Handbooks)
 // --------------------------------------------------------------------------
 
-export const UPCOMING_CLASSES: TimetableClass[] = [
-  {
-    id: 'tt-01',
-    subject: 'Legal Reasoning: Ratio Decidendi & Obiter Dicta in Landmark Verdicts',
-    code: 'MSI/LEGSTUDIES-/01',
-    faculty: 'Dr. Ekta Gahlawat',
-    time: '10:00 AM – 11:15 AM',
-    day: 'Today',
-    room: 'Lecture Hall 1A (CLAT Wing)',
-    type: 'Lecture',
-    isLiveNow: true,
-    joinLink: '/live-stream?title=Legal%20Reasoning%3A%20Ratio%20Decidendi%20vs%20Obiter%20Dicta',
-  },
-  {
-    id: 'tt-02',
-    subject: 'Current Affairs: Supreme Court Constitution-Bench Decisions & Delimitation',
-    code: 'MSI/GKCA/01',
-    faculty: 'Mr. Anurag Dwivedi',
-    time: '11:30 AM – 01:00 PM',
-    day: 'Today',
-    room: 'Smart Amphitheatre Hall B',
-    type: 'Lecture',
-    isLiveNow: false,
-    joinLink: '/live-stream?title=Current%20Affairs%3A%20Supreme%20Court%20Constitution-Bench%20Decisions',
-  },
-  {
-    id: 'tt-03',
-    subject: 'Logical Reasoning: Flaw Identification, Fallacies & Correlation vs Causation',
-    code: 'MSI/LR/01',
-    faculty: 'Ms. Riya Hooda',
-    time: '02:00 PM – 03:30 PM',
-    day: 'Today',
-    room: 'Reasoning Lab 3',
-    type: 'Tutorial',
-    isLiveNow: false,
-  },
-  {
-    id: 'tt-04',
-    subject: 'English for CLAT: Reading Comprehension — Tone, Purpose & Fact vs Opinion',
-    code: 'MSI/ENGCLAT-/01',
-    faculty: 'Ms. Shikha Singh',
-    time: '03:45 PM – 05:00 PM',
-    day: 'Today',
-    room: 'Seminar Hall 2',
-    type: 'Lecture',
-    isLiveNow: false,
-  },
-  {
-    id: 'tt-05',
-    subject: 'CLAT UG Full-Length Sectional Mock Drill #12 (All 5 Sections)',
-    code: 'MSI/MOCK/12',
-    faculty: 'MSI Central Evaluation Cell',
-    time: '10:00 AM – 12:00 PM',
-    day: 'Tomorrow',
-    room: 'Online Testing Center / Hall A',
-    type: 'Test Series',
-  },
-];
+export const UPCOMING_CLASSES: TimetableClass[] = [];
 
 // --------------------------------------------------------------------------
 // Notifications

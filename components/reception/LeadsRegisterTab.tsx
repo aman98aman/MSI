@@ -234,6 +234,10 @@ export default function LeadsRegisterTab({ currentStaff }: LeadsRegisterTabProps
       const lPhone = String(lead.assignedReceptionistPhone || '').replace(/\D/g, '').slice(-10);
       const lEmail = String(lead.assignedReceptionistEmail || '').toLowerCase().trim();
 
+      // Only show leads that were explicitly assigned to this receptionist (or created by them)
+      const isExplicitlyAssigned = Boolean(lId || lTo || lName || lPhone || lEmail || lead.assignedAt);
+      if (!isExplicitlyAssigned) return false;
+
       if (staffId && (lId === staffId || lTo === staffId)) return true;
       if (staffPhone && lPhone && lPhone === staffPhone) return true;
       if (staffEmail && lEmail && lEmail === staffEmail) return true;

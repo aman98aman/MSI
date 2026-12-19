@@ -49,8 +49,7 @@ export default function CampusExperienceTabs({
       title: 'MSI Institute Entrance & Academic Chambers',
       subtitle: 'Monga City Centre, Kharar – Mohali',
       image: '/images/tour/tour-frame-1.webp',
-      videoUrl: '/videos/msi-tour-loop.mp4',
-      youtubeUrl: 'https://youtu.be/6qZ2zcsjidQ',
+      videoUrl: '/videos/msi-campus-tour.mp4',
       description:
         'Step inside the state-of-the-art MSI Institute headquarters located across the 1st, 2nd, and 3rd floors of Monga City Centre in Kharar, Mohali. Featuring executive consultation chambers, modern smart classrooms, and dedicated discussion pods.',
       features: [
@@ -179,41 +178,17 @@ export default function CampusExperienceTabs({
         {/* Left Visual Media Showcase (7 cols) */}
         <div className="relative lg:col-span-7 h-[360px] sm:h-[460px] lg:h-[520px] overflow-hidden group bg-black">
           {currentFacility.videoUrl ? (
-            <div
-              className="relative w-full h-full cursor-pointer group"
-              onClick={() => window.open(currentFacility.youtubeUrl || 'https://youtu.be/6qZ2zcsjidQ', '_blank')}
-              title="Click to watch full video on YouTube"
-            >
+            <div className="relative w-full h-full">
               <video
                 key={currentFacility.id}
                 src={currentFacility.videoUrl}
+                controls
                 autoPlay
                 loop
                 muted
                 playsInline
-                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                className="w-full h-full object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#10233F]/85 via-transparent to-black/30 pointer-events-none" />
-
-              {/* Direct YouTube Link Badge in Top Right */}
-              <a
-                href={currentFacility.youtubeUrl || 'https://youtu.be/6qZ2zcsjidQ'}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={(e) => e.stopPropagation()}
-                className="absolute top-6 right-6 z-20 flex items-center space-x-1.5 px-3.5 py-1.5 rounded-full bg-red-600 hover:bg-red-700 text-white text-xs font-bold shadow-lg transition-transform hover:scale-105"
-              >
-                <Play className="w-3 h-3 fill-white" />
-                <span>Watch on YouTube</span>
-                <ExternalLink className="w-3 h-3" />
-              </a>
-
-              {/* Center Play Button Overlay on Hover */}
-              <div className="absolute inset-0 flex items-center justify-center opacity-90 group-hover:opacity-100 transition-opacity">
-                <div className="w-16 h-16 rounded-full bg-red-600/90 text-white flex items-center justify-center shadow-2xl border-2 border-white/60 group-hover:scale-110 group-hover:bg-red-600 transition-all duration-300">
-                  <Play className="w-7 h-7 fill-white ml-1" />
-                </div>
-              </div>
             </div>
           ) : (
             <>
@@ -235,25 +210,8 @@ export default function CampusExperienceTabs({
             </>
           )}
 
-          {/* Virtual Tour Play Button */}
-          <div className="absolute bottom-6 left-6 z-20 flex items-center space-x-2">
-            <button
-              onClick={() => window.open(currentFacility.youtubeUrl || 'https://youtu.be/6qZ2zcsjidQ', '_blank')}
-              className="flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-semibold shadow-lg backdrop-blur-md transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer"
-            >
-              <Play className="w-3.5 h-3.5 fill-white" />
-              <span>Watch on YouTube</span>
-            </button>
-            <button
-              onClick={onOpenVideo}
-              className="flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-white/95 hover:bg-white text-[#10233F] text-xs sm:text-sm font-semibold shadow-lg backdrop-blur-md transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer"
-            >
-              <span>Virtual Tour Modal</span>
-            </button>
-          </div>
-
           {/* Floating Metric Pill */}
-          <div className="absolute bottom-6 right-6 z-20 bg-[#10233F]/90 backdrop-blur-md border border-white/20 px-4 py-2 rounded-2xl text-white text-right hidden sm:block">
+          <div className="absolute top-6 right-6 z-20 bg-[#10233F]/90 backdrop-blur-md border border-white/20 px-4 py-2 rounded-2xl text-white text-right hidden sm:block pointer-events-none">
             <div className="font-serif text-2xl font-bold text-[#EFC988]">
               {currentFacility.statValue}
             </div>

@@ -177,13 +177,14 @@ export default function AchieversTestimonials() {
           </div>
         </div>
 
-        {/* 3-Column Achievers Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {filteredAchievers.map((achiever) => (
-            <div
-              key={achiever.id}
-              className="bg-white rounded-3xl p-7 border border-[#E8DCCB] shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1.5 flex flex-col justify-between group"
-            >
+        {/* Single-Row Horizontally Moving Reviews Marquee */}
+        <div className="marquee-container overflow-hidden py-2">
+          <div className="marquee-track flex items-stretch gap-6 w-max">
+            {[...filteredAchievers, ...filteredAchievers].map((achiever, idx) => (
+              <div
+                key={`${achiever.id}-${idx}`}
+                className="w-[330px] sm:w-[370px] flex-shrink-0 bg-white rounded-3xl p-7 border border-[#E8DCCB] shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between group"
+              >
               <div>
                 {/* Top Badge & Rating */}
                 <div className="flex items-center justify-between mb-5">
@@ -252,6 +253,7 @@ export default function AchieversTestimonials() {
               </div>
             </div>
           ))}
+          </div>
         </div>
       </div>
     </section>

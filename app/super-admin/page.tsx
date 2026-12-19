@@ -228,7 +228,7 @@ export default function SuperAdminMasterDashboard() {
   const [newLeadLocation, setNewLeadLocation] = useState('Chandigarh / Mohali');
   const [newLeadCourse, setNewLeadCourse] = useState<string>(MSI_COURSE_MENU_OPTIONS[0]);
   const [newLeadSource, setNewLeadSource] = useState('Meta Ads (Facebook/Instagram)');
-  const [newLeadAgent, setNewLeadAgent] = useState('Harshit (Reception Desk)');
+  const [newLeadAgent, setNewLeadAgent] = useState('');
   const [newLeadNotes, setNewLeadNotes] = useState('');
   const [isSubmittingLead, setIsSubmittingLead] = useState(false);
   const [leadAuditTarget, setLeadAuditTarget] = useState<Lead | null>(null);
@@ -974,12 +974,9 @@ export default function SuperAdminMasterDashboard() {
     try {
       const selectedAgent =
         newLeadAgent === 'Auto Round-Robin Distribution'
-          ? [
-              'Harshit (Reception Desk)',
-              'Counselor Priya (Law Admissions Desk)',
-              'Counselor Rohit (Judiciary Services Desk)',
-              'Counselor Simran (CLAT & Entrance Desk)',
-            ][Math.floor(Math.random() * 4)]
+          ? receptionists.length > 0
+            ? receptionists[Math.floor(Math.random() * receptionists.length)].name
+            : ''
           : newLeadAgent;
 
       const res = await fetch('/api/admin/leads', {
@@ -1104,12 +1101,7 @@ export default function SuperAdminMasterDashboard() {
     setIsImportingBulk(true);
     try {
       const lines = bulkLeadsText.trim().split('\n').filter((l) => l.trim().length > 0);
-      const telecallersList = [
-        'Harshit (Reception Desk)',
-        'Counselor Priya (Law Admissions Desk)',
-        'Counselor Rohit (Judiciary Services Desk)',
-        'Counselor Simran (CLAT & Entrance Desk)',
-      ];
+      const telecallersList = receptionists.map((r) => r.name);
 
       const parsedLeads: any[] = [];
       for (let i = 0; i < lines.length; i++) {
@@ -4779,7 +4771,11 @@ export default function SuperAdminMasterDashboard() {
                                 </div>
                               </td>
                               <td className="py-3.5 px-4 text-slate-700 dark:text-slate-300 font-medium">
-                                {ld.agent}
+                                {!ld.agent || (ld.agent === 'Harshit (Reception Desk)' && !ld.assignedReceptionistName) ? (
+                                  <span className="text-slate-400">—</span>
+                                ) : (
+                                  ld.agent
+                                )}
                               </td>
                               <td className="py-3.5 px-4 text-slate-500 dark:text-slate-400 max-w-xs">
                                 <p className="truncate text-xs text-slate-700 dark:text-slate-200 font-medium">
@@ -7254,11 +7250,12 @@ export default function SuperAdminMasterDashboard() {
                     onChange={(e) => setNewLeadAgent(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-[#E8DCCB] text-xs text-[#10233F] focus:outline-none focus:border-[#89190E]"
                   >
-                    <option value="Harshit (Reception Desk)">Harshit (Reception Desk)</option>
-                    <option value="Counselor Priya (Law Admissions Desk)">Counselor Priya (Law Admissions Desk)</option>
-                    <option value="Counselor Rohit (Judiciary Services Desk)">Counselor Rohit (Judiciary Services Desk)</option>
-                    <option value="Counselor Simran (CLAT & Entrance Desk)">Counselor Simran (CLAT & Entrance Desk)</option>
-                    <option value="Auto Round-Robin Distribution">Auto Round-Robin (Equal Distribution)</option>
+                    <option value="">Unassigned (Blank)</option>
+                    {receptionists.map((r) => (
+                      <option key={r.id} value={r.name}>
+                        {r.name} ({r.phone})
+                      </option>
+                    ))}
                   </select>
                 </div>
               </div>

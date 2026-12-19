@@ -115,11 +115,7 @@ const SOURCE_OPTIONS = [
 ];
 
 const AGENT_OPTIONS = [
-  'Auto Round-Robin Distribution',
-  'Harshit (Reception Desk)',
-  'Counselor Priya (Law Admissions Desk)',
-  'Counselor Rohit (Judiciary Services Desk)',
-  'Counselor Simran (CLAT & Entrance Desk)',
+  'Unassigned (Blank)',
 ];
 
 function createEmptyRow(idx?: number): ExcelLeadRow {
@@ -153,7 +149,7 @@ export default function ExcelLeadManagerModal({
       targetCourse: 'PCS-J Punjab Judicial Services',
       source: 'Meta Ads (Facebook/Instagram)',
       status: 'Follow-up',
-      agent: 'Harshit (Reception Desk)',
+      agent: '',
       notes: 'High intent candidate, requested scholarship details',
     },
     {
@@ -471,17 +467,10 @@ export default function ExcelLeadManagerModal({
 
     setIsSubmitting(true);
     try {
-      const telecallersList = [
-        'Harshit (Reception Desk)',
-        'Counselor Priya (Law Admissions Desk)',
-        'Counselor Rohit (Judiciary Services Desk)',
-        'Counselor Simran (CLAT & Entrance Desk)',
-      ];
-
-      const payloadLeads = newRows.map((r, i) => {
+      const payloadLeads = newRows.map((r) => {
         const assignedAgent =
-          r.agent === 'Auto Round-Robin Distribution' || !r.agent.trim()
-            ? telecallersList[i % telecallersList.length]
+          r.agent === 'Unassigned (Blank)' || r.agent === 'Auto Round-Robin Distribution' || !r.agent.trim()
+            ? ''
             : r.agent;
 
         return {

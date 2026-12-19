@@ -425,7 +425,7 @@ export default function LeadsRegisterTab({ currentStaff }: LeadsRegisterTabProps
     if (lead.status === newStatus) return;
 
     const nowTime = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
-    const authorName = currentStaff?.name ? `${currentStaff.name} (Reception)` : 'Harshit (Reception)';
+    const authorName = currentStaff?.name ? `${currentStaff.name} (Reception)` : 'Reception Desk';
     const remarkText = `Status transitioned to ${newStatus} at Reception Desk.`;
 
     const newRemarkRecord: RemarkEntry = {
@@ -1837,7 +1837,9 @@ export default function LeadsRegisterTab({ currentStaff }: LeadsRegisterTabProps
                   <label className="text-[11px] font-bold uppercase tracking-wider text-[#526174]">
                     Call Remarks &amp; Student Conversation Summary
                   </label>
-                  <span className="text-[11px] text-[#765a24] font-medium">Recorded under Harshit (Reception)</span>
+                  <span className="text-[11px] text-[#765a24] font-medium">
+                    Recorded under {currentStaff?.name || 'Reception Desk'}
+                  </span>
                 </div>
                 <textarea
                   value={remarkText}

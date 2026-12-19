@@ -39,7 +39,15 @@ function writeLeads(leads: Lead[]): void {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { leadIds, receptionistId, receptionistName, assignedBy, note } = body;
+    const {
+      leadIds,
+      receptionistId,
+      receptionistName,
+      receptionistPhone,
+      receptionistEmail,
+      assignedBy,
+      note,
+    } = body;
 
     if (!Array.isArray(leadIds) || leadIds.length === 0) {
       return NextResponse.json(
@@ -56,22 +64,32 @@ export async function POST(req: NextRequest) {
     }
 
     const targetAgent = receptionistName || receptionistId;
+    const cleanRecPhone = String(receptionistPhone || '').replace(/\D/g, '').slice(-10);
+    const cleanRecEmail = String(receptionistEmail || '').toLowerCase().trim();
     const nowIso = new Date().toISOString();
     const diskLeads = readLeads();
 
     const updatedIds = new Set(leadIds.map((id) => String(id)));
 
+    const assignmentRemark =
+      note && note.trim()
+        ? {
+            id: `rem-assign-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+            outcome: 'Needs More Info' as const,
+            text: `[Assigned to ${targetAgent}]: ${note.trim()}`,
+            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            author: assignedBy || 'Marketing Team',
+            leadStatus: 'New' as const,
+          }
+        : null;
+
     // Update in-memory / disk leads
     const updatedDiskLeads = diskLeads.map((l) => {
       if (updatedIds.has(String(l.id))) {
         const history = Array.isArray(l.remarksHistory) ? [...l.remarksHistory] : [];
-        if (note && note.trim()) {
+        if (assignmentRemark) {
           history.unshift({
-            id: `rem-assign-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
-            outcome: 'Needs More Info',
-            text: `[Assignment Note]: ${note.trim()}`,
-            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-            author: assignedBy || 'Marketing Team',
+            ...assignmentRemark,
             leadStatus: l.status || 'New',
           });
         }
@@ -80,6 +98,10 @@ export async function POST(req: NextRequest) {
           ...l,
           agent: targetAgent,
           assignedTo: receptionistId || targetAgent,
+          assignedReceptionistId: receptionistId || '',
+          assignedReceptionistName: targetAgent,
+          assignedReceptionistPhone: cleanRecPhone,
+          assignedReceptionistEmail: cleanRecEmail,
           assignedAt: nowIso,
           assignedBy: assignedBy || 'Marketing Team',
           remarksHistory: history,
@@ -98,14 +120,33 @@ export async function POST(req: NextRequest) {
           const updatePayload: any = {
             agent: targetAgent,
             assignedTo: receptionistId || targetAgent,
+            assignedReceptionistId: receptionistId || '',
+            assignedReceptionistName: targetAgent,
+            assignedReceptionistPhone: cleanRecPhone,
+            assignedReceptionistEmail: cleanRecEmail,
             assignedAt: nowIso,
             assignedBy: assignedBy || 'Marketing Team',
           };
 
-          await db.collection('leads').updateMany(
-            { id: { $in: Array.from(updatedIds) } },
-            { $set: updatePayload }
-          );
+          if (assignmentRemark) {
+            await db.collection('leads').updateMany(
+              { id: { $in: Array.from(updatedIds) } },
+              {
+                $set: updatePayload,
+                $push: {
+                  remarksHistory: {
+                    $each: [assignmentRemark],
+                    $position: 0,
+                  },
+                } as any,
+              }
+            );
+          } else {
+            await db.collection('leads').updateMany(
+              { id: { $in: Array.from(updatedIds) } },
+              { $set: updatePayload }
+            );
+          }
         }
       } catch (mongoErr) {
         console.warn('Mongo bulk assign failed:', mongoErr);

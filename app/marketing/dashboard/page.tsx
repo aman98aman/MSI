@@ -600,6 +600,8 @@ export default function MarketingDashboardPage() {
           leadIds: selectedLeadIds,
           receptionistId: selectedReceptionistId,
           receptionistName: targetName,
+          receptionistPhone: rec?.phone || '',
+          receptionistEmail: rec?.email || '',
           assignedBy: currentUser?.name || 'Marketing Team',
           note: assignmentNote,
         }),

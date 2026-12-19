@@ -48,6 +48,17 @@ export interface Lead {
   overdueText?: string;
   dueText?: string;
   agent: string;
+  assignedTo?: string;
+  assignedReceptionistId?: string;
+  assignedReceptionistName?: string;
+  assignedReceptionistPhone?: string;
+  assignedReceptionistEmail?: string;
+  assignedAt?: string;
+  assignedBy?: string;
+  lastUpdatedBy?: string;
+  lastUpdatedRole?: string;
+  lastUpdatedAt?: string;
+  receptionistActionNote?: string;
   remarksHistory: RemarkEntry[];
 }
 

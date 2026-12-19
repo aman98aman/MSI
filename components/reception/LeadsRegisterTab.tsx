@@ -52,7 +52,7 @@ interface LeadsRegisterTabProps {
 export default function LeadsRegisterTab({ currentStaff }: LeadsRegisterTabProps) {
   // Leads state persisted in localStorage
   const [leads, setLeads] = useState<Lead[]>(INITIAL_LEADS);
-  const [showImportNotice, setShowImportNotice] = useState(true);
+  const [showImportNotice, setShowImportNotice] = useState(false);
 
   // Filter States
   const [activeTabFilter, setActiveTabFilter] = useState<
@@ -204,6 +204,10 @@ export default function LeadsRegisterTab({ currentStaff }: LeadsRegisterTabProps
               isOverdue: updatedLead.isOverdue,
               overdueText: updatedLead.overdueText,
               dueText: updatedLead.dueText,
+              lastUpdatedBy: updatedLead.lastUpdatedBy,
+              lastUpdatedRole: updatedLead.lastUpdatedRole,
+              lastUpdatedAt: updatedLead.lastUpdatedAt,
+              receptionistActionNote: updatedLead.receptionistActionNote,
               remarksHistory: updatedLead.remarksHistory,
             },
           }),
@@ -214,16 +218,42 @@ export default function LeadsRegisterTab({ currentStaff }: LeadsRegisterTabProps
     }
   };
 
-  // Metric Ribbon Calculations
+  // Strictly isolate leads so each receptionist ONLY sees leads assigned to them
+  const assignedLeadsForStaff = useMemo(() => {
+    if (!currentStaff) return [];
+    const staffId = String(currentStaff.id || '').toLowerCase().trim();
+    const staffName = String(currentStaff.name || '').toLowerCase().trim();
+    const staffPhone = String(currentStaff.phone || '').replace(/\D/g, '').slice(-10);
+    const staffEmail = String(currentStaff.email || '').toLowerCase().trim();
+
+    return leads.filter((lead) => {
+      const lId = String(lead.assignedReceptionistId || '').toLowerCase().trim();
+      const lTo = String(lead.assignedTo || '').toLowerCase().trim();
+      const lName = String(lead.assignedReceptionistName || '').toLowerCase().trim();
+      const lAgent = String(lead.agent || '').toLowerCase().trim();
+      const lPhone = String(lead.assignedReceptionistPhone || '').replace(/\D/g, '').slice(-10);
+      const lEmail = String(lead.assignedReceptionistEmail || '').toLowerCase().trim();
+
+      if (staffId && (lId === staffId || lTo === staffId)) return true;
+      if (staffPhone && lPhone && lPhone === staffPhone) return true;
+      if (staffEmail && lEmail && lEmail === staffEmail) return true;
+      if (staffName && (lName === staffName || lAgent === staffName || lAgent === `${staffName} (reception)`)) {
+        return true;
+      }
+      return false;
+    });
+  }, [leads, currentStaff]);
+
+  // Metric Ribbon Calculations (scoped strictly to this receptionist's assigned leads)
   const metrics = useMemo(() => {
-    const total = leads.length;
-    const newCount = leads.filter((l) => l.status === 'New').length;
-    const unassignedCount = leads.filter((l) => l.agent === 'System' || l.agent === 'Super Admin').length;
-    const followupCount = leads.filter((l) => l.status === 'Follow-up').length;
-    const convertedCount = leads.filter((l) => l.status === 'Converted').length;
-    const deadCount = leads.filter((l) => l.status === 'Dead').length;
-    const overdueCount = leads.filter((l) => l.isOverdue).length;
-    const dueTodayCount = leads.filter(
+    const total = assignedLeadsForStaff.length;
+    const newCount = assignedLeadsForStaff.filter((l) => l.status === 'New').length;
+    const unassignedCount = assignedLeadsForStaff.filter((l) => l.agent === 'System' || l.agent === 'Super Admin').length;
+    const followupCount = assignedLeadsForStaff.filter((l) => l.status === 'Follow-up').length;
+    const convertedCount = assignedLeadsForStaff.filter((l) => l.status === 'Converted').length;
+    const deadCount = assignedLeadsForStaff.filter((l) => l.status === 'Dead').length;
+    const overdueCount = assignedLeadsForStaff.filter((l) => l.isOverdue).length;
+    const dueTodayCount = assignedLeadsForStaff.filter(
       (l) => l.status === 'Follow-up' && (l.dueText?.includes('Due') || l.nextFollowupTime?.includes('Today'))
     ).length;
 
@@ -237,11 +267,11 @@ export default function LeadsRegisterTab({ currentStaff }: LeadsRegisterTabProps
       overdueCount,
       dueTodayCount: dueTodayCount + overdueCount,
     };
-  }, [leads]);
+  }, [assignedLeadsForStaff]);
 
   // Filtering Logic
   const filteredLeads = useMemo(() => {
-    return leads.filter((lead) => {
+    return assignedLeadsForStaff.filter((lead) => {
       // Tab filter
       if (activeTabFilter === 'new' && lead.status !== 'New') return false;
       if (activeTabFilter === 'followup' && lead.status !== 'Follow-up') return false;
@@ -293,7 +323,7 @@ export default function LeadsRegisterTab({ currentStaff }: LeadsRegisterTabProps
 
       return true;
     });
-  }, [leads, activeTabFilter, searchQuery, sourceFilter, courseFilter, counselorFilter]);
+  }, [assignedLeadsForStaff, activeTabFilter, searchQuery, sourceFilter, courseFilter, counselorFilter]);
 
   // Paginated leads
   const totalPages = Math.ceil(filteredLeads.length / pageSize) || 1;
@@ -338,7 +368,8 @@ export default function LeadsRegisterTab({ currentStaff }: LeadsRegisterTabProps
       finalStatus = 'Converted';
     }
 
-    const authorName = currentStaff?.name || 'Harshit';
+    const authorName = currentStaff?.name ? `${currentStaff.name} (Reception)` : 'Reception Desk';
+    const cleanAuthor = currentStaff?.name || 'Reception Desk';
     const nowTimestamp = new Date().toLocaleDateString('en-US', {
       day: 'numeric',
       month: 'short',
@@ -346,10 +377,11 @@ export default function LeadsRegisterTab({ currentStaff }: LeadsRegisterTabProps
       minute: '2-digit',
     });
 
+    const finalRemarkText = remarkText.trim() || `Outcome: ${selectedOutcome}`;
     const newRemarkRecord: RemarkEntry = {
       id: `rem-${Date.now()}`,
       outcome: selectedOutcome,
-      text: remarkText.trim() || `Outcome: ${selectedOutcome}`,
+      text: finalRemarkText,
       timestamp: nowTimestamp,
       author: authorName,
       leadStatus: finalStatus,
@@ -362,13 +394,17 @@ export default function LeadsRegisterTab({ currentStaff }: LeadsRegisterTabProps
         return {
           ...l,
           status: finalStatus,
-          latestRemark: remarkText.trim() || `Outcome: ${selectedOutcome}`,
-          fullRemark: remarkText.trim() || `Outcome: ${selectedOutcome}`,
+          latestRemark: finalRemarkText,
+          fullRemark: finalRemarkText,
           nextFollowupDate: scheduleFollowup ? nextDate : undefined,
           nextFollowupTime: scheduleFollowup ? `${nextDate ? 'On Date ' : ''}${nextTime}` : l.nextFollowupTime,
           isOverdue: false,
           overdueText: undefined,
           dueText: scheduleFollowup ? `Scheduled for ${nextDate}` : undefined,
+          lastUpdatedBy: cleanAuthor,
+          lastUpdatedRole: 'Reception',
+          lastUpdatedAt: new Date().toISOString(),
+          receptionistActionNote: `Updated by ${cleanAuthor} (${finalStatus}): ${finalRemarkText}`,
           remarksHistory: [newRemarkRecord, ...(l.remarksHistory || [])],
         };
       }
@@ -401,12 +437,17 @@ export default function LeadsRegisterTab({ currentStaff }: LeadsRegisterTabProps
       leadStatus: newStatus,
     };
 
+    const cleanAuthor = currentStaff?.name || 'Reception Desk';
     const updatedLead: Lead = {
       ...lead,
       status: newStatus,
       latestRemark: remarkText,
       fullRemark: remarkText,
       isOverdue: false,
+      lastUpdatedBy: cleanAuthor,
+      lastUpdatedRole: 'Reception',
+      lastUpdatedAt: new Date().toISOString(),
+      receptionistActionNote: `Status changed to ${newStatus} by ${cleanAuthor}`,
       remarksHistory: [newRemarkRecord, ...(lead.remarksHistory || [])],
     };
 
@@ -442,7 +483,12 @@ export default function LeadsRegisterTab({ currentStaff }: LeadsRegisterTabProps
       status: 'New',
       latestRemark: newLeadNotes.trim() || 'Direct inquiry registered at reception counter.',
       fullRemark: newLeadNotes.trim() || 'Direct inquiry registered at reception counter.',
-      agent: currentStaff?.name ? `${currentStaff.name} (Reception)` : 'Harshit (Reception)',
+      agent: currentStaff?.name || 'Reception Desk',
+      assignedTo: currentStaff?.id || currentStaff?.name || 'Reception Desk',
+      assignedReceptionistId: currentStaff?.id || '',
+      assignedReceptionistName: currentStaff?.name || '',
+      assignedReceptionistPhone: String(currentStaff?.phone || '').replace(/\D/g, '').slice(-10),
+      assignedReceptionistEmail: String(currentStaff?.email || '').toLowerCase().trim(),
       isOverdue: false,
       remarksHistory: [
         {
@@ -450,7 +496,7 @@ export default function LeadsRegisterTab({ currentStaff }: LeadsRegisterTabProps
           outcome: 'Needs More Info',
           text: newLeadNotes.trim() || 'Initial registration at front desk counter.',
           timestamp: nowFormatted,
-          author: currentStaff?.name || 'Harshit',
+          author: currentStaff?.name || 'Reception Desk',
           leadStatus: 'New',
         },
       ],
@@ -458,6 +504,24 @@ export default function LeadsRegisterTab({ currentStaff }: LeadsRegisterTabProps
 
     const updated = [newLeadRecord, ...leads];
     persistLeads(updated);
+    fetch('/api/admin/leads', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: newLeadRecord.name,
+        mobile: newLeadRecord.mobile,
+        location: newLeadRecord.location,
+        targetCourse: newLeadRecord.targetCourse,
+        source: newLeadRecord.source,
+        notes: newLeadRecord.latestRemark,
+        agent: newLeadRecord.agent,
+        assignedTo: newLeadRecord.assignedTo,
+        assignedReceptionistId: newLeadRecord.assignedReceptionistId,
+        assignedReceptionistName: newLeadRecord.assignedReceptionistName,
+        assignedReceptionistPhone: newLeadRecord.assignedReceptionistPhone,
+        assignedReceptionistEmail: newLeadRecord.assignedReceptionistEmail,
+      }),
+    }).catch(() => {});
 
     // Reset Form & Close
     setNewLeadName('');

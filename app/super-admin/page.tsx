@@ -231,6 +231,7 @@ export default function SuperAdminMasterDashboard() {
   const [newLeadAgent, setNewLeadAgent] = useState('Harshit (Reception Desk)');
   const [newLeadNotes, setNewLeadNotes] = useState('');
   const [isSubmittingLead, setIsSubmittingLead] = useState(false);
+  const [leadAuditTarget, setLeadAuditTarget] = useState<Lead | null>(null);
 
   // 4a. Receptionist Staff Management
   const [receptionists, setReceptionists] = useState<ReceptionistRecord[]>([]);
@@ -4780,8 +4781,27 @@ export default function SuperAdminMasterDashboard() {
                               <td className="py-3.5 px-4 text-slate-700 dark:text-slate-300 font-medium">
                                 {ld.agent}
                               </td>
-                              <td className="py-3.5 px-4 text-slate-500 dark:text-slate-400 max-w-xs truncate">
-                                {ld.latestRemark}
+                              <td className="py-3.5 px-4 text-slate-500 dark:text-slate-400 max-w-xs">
+                                <p className="truncate text-xs text-slate-700 dark:text-slate-200 font-medium">
+                                  {ld.latestRemark}
+                                </p>
+                                <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                                  {ld.lastUpdatedBy && (
+                                    <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20 text-[10px] font-bold">
+                                      Updated by {ld.lastUpdatedBy} ({ld.lastUpdatedRole || 'Reception'})
+                                    </span>
+                                  )}
+                                  {Array.isArray(ld.remarksHistory) && ld.remarksHistory.length > 0 && (
+                                    <button
+                                      type="button"
+                                      onClick={() => setLeadAuditTarget(ld)}
+                                      className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20 text-[10px] font-bold cursor-pointer transition-colors"
+                                    >
+                                      <Eye className="w-2.5 h-2.5" />
+                                      <span>Remarks ({ld.remarksHistory.length})</span>
+                                    </button>
+                                  )}
+                                </div>
                               </td>
                               <td className="py-3.5 px-4 text-right">
                                 <button
@@ -9884,6 +9904,76 @@ export default function SuperAdminMasterDashboard() {
       {activeTab === 'topTicker' && (
         <div className="p-6 sm:p-8">
           <TopTickerManager />
+        </div>
+      )}
+
+      {/* ================================================================ */}
+      {/* MODAL: LEAD REMARK & RECEPTIONIST CHANGE HISTORY                 */}
+      {/* ================================================================ */}
+      {leadAuditTarget && (
+        <div
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setLeadAuditTarget(null)}
+        >
+          <div
+            className="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-6 border border-[#E8DCCB] dark:border-white/10 shadow-2xl max-h-[85vh] flex flex-col"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-200 dark:border-white/10">
+              <div>
+                <h3 className="text-base font-serif font-bold text-[#10233F] dark:text-white">
+                  Lead Remarks &amp; Change Trail
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  {leadAuditTarget.name} • {leadAuditTarget.mobile} • Assigned: <strong>{leadAuditTarget.agent}</strong>
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setLeadAuditTarget(null)}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {leadAuditTarget.receptionistActionNote && (
+              <div className="mt-3 px-3 py-2 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/20 text-xs text-amber-900 dark:text-amber-200 font-semibold">
+                {leadAuditTarget.receptionistActionNote}
+              </div>
+            )}
+
+            <div className="mt-4 space-y-2.5 overflow-y-auto pr-1">
+              {Array.isArray(leadAuditTarget.remarksHistory) && leadAuditTarget.remarksHistory.length > 0 ? (
+                leadAuditTarget.remarksHistory.map((rem, idx) => (
+                  <div
+                    key={rem.id || idx}
+                    className="p-3 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs space-y-1"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bold text-[#89190E] dark:text-[#EFC988]">
+                        {rem.author || 'Staff'}
+                      </span>
+                      <span className="text-[10px] text-slate-400">{rem.timestamp}</span>
+                    </div>
+                    <p className="text-slate-700 dark:text-slate-200">{rem.text}</p>
+                    <div className="flex items-center gap-2 pt-0.5 text-[10px] text-slate-500">
+                      <span className="px-1.5 py-0.5 rounded bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 font-semibold">
+                        Status: {rem.leadStatus}
+                      </span>
+                      {rem.outcome && (
+                        <span className="px-1.5 py-0.5 rounded bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10">
+                          {rem.outcome}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <p className="text-xs text-slate-500 text-center py-6">No remarks logged yet.</p>
+              )}
+            </div>
+          </div>
         </div>
       )}
     </div>

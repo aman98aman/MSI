@@ -1176,6 +1176,14 @@ export default function CoursesPage() {
                 <Phone className="w-4 h-4 text-[#89190E]" />
                 <span>+91 79863 13013</span>
               </a>
+
+              <a
+                href="tel:+919634299858"
+                className="flex-1 sm:flex-none px-4 py-3.5 rounded-xl bg-white hover:bg-[#FFF3DD] border border-[#E8DCCB] text-[#10233F] font-bold text-xs sm:text-sm flex items-center justify-center space-x-2 transition-all cursor-pointer"
+              >
+                <Phone className="w-4 h-4 text-[#89190E]" />
+                <span>+91 96342 99858</span>
+              </a>
             </div>
           </div>
 
@@ -1620,7 +1628,10 @@ export default function CoursesPage() {
                   Need Help Selecting Your Law or Judiciary Batch?
                 </h3>
                 <p className="text-gray-300 text-xs sm:text-sm mt-2 max-w-xl leading-relaxed">
-                  Talk directly to our senior academic counselors for one-on-one exam strategy, syllabus details, and batch start dates.
+                  Talk directly to our senior academic counselors for one-on-one exam strategy, syllabus details, and batch start dates:{' '}
+                  <a href="tel:+917986313013" className="text-[#EFC988] font-semibold hover:underline">+91 79863 13013</a>
+                  {' / '}
+                  <a href="tel:+919634299858" className="text-[#EFC988] font-semibold hover:underline">+91 96342 99858</a>.
                 </p>
               </div>
 

@@ -28,33 +28,7 @@ export async function POST(req: NextRequest) {
 
     const cleanPhone = sanitizeIndianPhone(identifier);
 
-    // 1. Dedicated Authentication for Super Admin (9792303434)
-    if (cleanPhone === '9792303434' || identifier.toLowerCase() === 'admin@msi-institutes.edu.in') {
-      const isSuperAdminPassword =
-        password === 'MSI@superadmin' ||
-        password.toLowerCase() === 'msi@superadmin';
-
-      if (isSuperAdminPassword) {
-        return NextResponse.json({
-          success: true,
-          message: 'Welcome Administrator! Access granted to Super Admin Master Dashboard.',
-          role: 'super-admin',
-          redirectTo: '/super-admin',
-          user: {
-            id: 'super-admin-01',
-            phone: '+91 97923 03434',
-            cleanPhone: '9792303434',
-            name: 'MSI Administrator',
-            email: 'admin@msi-institutes.edu.in',
-            stream: 'Institutional Governance & Master Administration',
-            role: 'super-admin',
-            redirectTo: '/super-admin',
-          },
-        });
-      }
-    }
-
-    // 2. Check Receptionist Credentials (from data/receptionists.json / MongoDB)
+    // 1. Check Receptionist Credentials (from data/receptionists.json / MongoDB)
     const recResult = await verifyReceptionistCredentialsAsync(identifier, password);
     if (recResult.success && recResult.receptionist) {
       const rec = recResult.receptionist;

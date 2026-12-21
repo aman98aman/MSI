@@ -102,6 +102,8 @@ import ThemeToggle from '@/components/glass/ThemeToggle';
 import HomePopupManager from '@/components/super-admin/HomePopupManager';
 import PublicLiveManager from '@/components/super-admin/PublicLiveManager';
 import TopTickerManager from '@/components/super-admin/TopTickerManager';
+import { signInWithEmailAndPassword, signOut } from 'firebase/auth';
+import { getFirebaseAuth } from '@/lib/firebaseClient';
 
 
 type AdminTab =
@@ -134,9 +136,9 @@ interface RegisteredStudent {
 }
 
 export default function SuperAdminMasterDashboard() {
-  // Session Authentication State
+  // Session Authentication State (Firebase Auth)
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
-  const [authPhone, setAuthPhone] = useState('');
+  const [authEmail, setAuthEmail] = useState('');
   const [authPassword, setAuthPassword] = useState('');
   const [authError, setAuthError] = useState('');
   const [isAuthLoading, setIsAuthLoading] = useState(false);
@@ -492,36 +494,64 @@ export default function SuperAdminMasterDashboard() {
     }
   }, []);
 
-  const handleLoginSubmit = (e: React.FormEvent) => {
+  const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setAuthError('');
     setIsAuthLoading(true);
 
-    const clean = authPhone.replace(/\D/g, '').slice(-10);
-    const pass = authPassword.trim();
+    const email = authEmail.trim();
+    const pass = authPassword;
 
-    setTimeout(() => {
-      if (
-        clean === '9792303434' &&
-        (pass === 'MSI@superadmin' || pass.toLowerCase() === 'msi@superadmin')
-      ) {
-        localStorage.setItem('msi_superadmin_logged_in', 'true');
-        localStorage.setItem('msi_super_admin_authenticated', 'true');
-        localStorage.setItem('msi_active_admin_id', 'super-admin-01');
-        localStorage.setItem('msi_active_admin_name', 'MSI Administrator');
-        localStorage.setItem('msi_active_admin_phone', '9792303434');
-        setIsAuthenticated(true);
-        showToast('Super Admin Master Clearance Verified! Welcome, Administrator.');
-      } else {
-        setAuthError('Invalid credentials. Please enter authorized Super Admin credentials.');
+    try {
+      const auth = getFirebaseAuth();
+      const cred = await signInWithEmailAndPassword(auth, email, pass);
+      const idToken = await cred.user.getIdToken();
+
+      const res = await fetch('/api/auth/firebase-superadmin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ idToken }),
+      });
+      const data = await res.json();
+
+      if (!res.ok || !data.success) {
+        await signOut(auth).catch(() => {});
+        setAuthError(data.message || 'Not authorized for Super Admin access.');
+        return;
       }
+
+      localStorage.setItem('msi_superadmin_logged_in', 'true');
+      localStorage.setItem('msi_super_admin_authenticated', 'true');
+      localStorage.setItem('msi_active_admin_id', data.user?.id || 'super-admin-01');
+      localStorage.setItem('msi_active_admin_name', data.user?.name || 'MSI Administrator');
+      localStorage.setItem('msi_active_admin_email', data.user?.email || email);
+      setIsAuthenticated(true);
+      showToast('Firebase Super Admin Clearance Verified! Welcome, Administrator.');
+    } catch (err: any) {
+      const code = String(err?.code || '');
+      if (
+        code === 'auth/invalid-credential' ||
+        code === 'auth/wrong-password' ||
+        code === 'auth/user-not-found'
+      ) {
+        setAuthError('Invalid Firebase email or password. Please verify in Firebase Console.');
+      } else if (code === 'auth/too-many-requests') {
+        setAuthError('Too many failed attempts. Please wait a moment or reset your password.');
+      } else {
+        setAuthError(err?.message || 'Firebase authentication failed.');
+      }
+    } finally {
       setIsAuthLoading(false);
-    }, 450);
+    }
   };
 
   const handleLogout = () => {
     localStorage.removeItem('msi_superadmin_logged_in');
     localStorage.removeItem('msi_super_admin_authenticated');
+    localStorage.removeItem('msi_active_admin_email');
+    try {
+      signOut(getFirebaseAuth()).catch(() => {});
+    } catch {}
     setIsAuthenticated(false);
     showToast('Logged out of Super Admin Master Portal.');
   };
@@ -3224,24 +3254,24 @@ export default function SuperAdminMasterDashboard() {
             <form onSubmit={handleLoginSubmit} className="space-y-4">
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
-                  Authorized Mobile Number
+                  Firebase Super Admin Email
                 </label>
                 <div className="relative">
-                  <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
-                    type="text"
+                    type="email"
                     required
-                    value={authPhone}
-                    onChange={(e) => setAuthPhone(e.target.value)}
-                    placeholder="9792303434"
-                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 text-xs sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 font-mono font-bold transition-all"
+                    value={authEmail}
+                    onChange={(e) => setAuthEmail(e.target.value)}
+                    placeholder="admin@msi-institutes.edu.in"
+                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 text-xs sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 font-medium transition-all"
                   />
                 </div>
               </div>
 
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
-                  Master Password
+                  Firebase Password
                 </label>
                 <div className="relative">
                   <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -3250,8 +3280,8 @@ export default function SuperAdminMasterDashboard() {
                     required
                     value={authPassword}
                     onChange={(e) => setAuthPassword(e.target.value)}
-                    placeholder="MSI@superadmin"
-                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 text-xs sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 font-mono font-bold transition-all"
+                    placeholder="Enter your Firebase password"
+                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 text-xs sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 font-medium transition-all"
                   />
                 </div>
               </div>

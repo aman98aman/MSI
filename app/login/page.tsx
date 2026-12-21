@@ -6,6 +6,8 @@ import ThemeToggle from '@/components/glass/ThemeToggle';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { MSI_COURSE_MENU_OPTIONS } from '@/lib/constants';
+import { signInWithEmailAndPassword } from 'firebase/auth';
+import { getFirebaseAuth } from '@/lib/firebaseClient';
 import {
   Smartphone,
   Lock,
@@ -189,9 +191,31 @@ export default function UnifiedLoginPage() {
       const data = await res.json();
       if (res.ok && data.success) {
         handleAuthSuccess(data);
-      } else {
-        setErrorMessage(data.message || 'Invalid credentials. Please verify and try again.');
+        return;
       }
+
+      // If identifier is an email, try Firebase Super Admin login
+      if (identifier.includes('@')) {
+        try {
+          const auth = getFirebaseAuth();
+          const cred = await signInWithEmailAndPassword(auth, identifier.trim(), password.trim());
+          const idToken = await cred.user.getIdToken();
+          const fbRes = await fetch('/api/auth/firebase-superadmin', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ idToken }),
+          });
+          const fbData = await fbRes.json();
+          if (fbRes.ok && fbData.success) {
+            handleAuthSuccess(fbData);
+            return;
+          }
+        } catch {
+          // Fall through to generic invalid credentials message
+        }
+      }
+
+      setErrorMessage(data.message || 'Invalid credentials. Please verify and try again.');
     } catch (err: any) {
       setErrorMessage('Network connection error. Please try again.');
     } finally {

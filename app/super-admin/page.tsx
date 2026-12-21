@@ -102,7 +102,7 @@ import ThemeToggle from '@/components/glass/ThemeToggle';
 import HomePopupManager from '@/components/super-admin/HomePopupManager';
 import PublicLiveManager from '@/components/super-admin/PublicLiveManager';
 import TopTickerManager from '@/components/super-admin/TopTickerManager';
-import { signInWithEmailAndPassword, sendPasswordResetEmail, signOut } from 'firebase/auth';
+import { signInWithEmailAndPassword, signOut } from 'firebase/auth';
 import { getFirebaseAuth } from '@/lib/firebaseClient';
 
 
@@ -141,7 +141,6 @@ export default function SuperAdminMasterDashboard() {
   const [authEmail, setAuthEmail] = useState('');
   const [authPassword, setAuthPassword] = useState('');
   const [authError, setAuthError] = useState('');
-  const [authInfo, setAuthInfo] = useState('');
   const [isAuthLoading, setIsAuthLoading] = useState(false);
 
   // Navigation State
@@ -498,7 +497,6 @@ export default function SuperAdminMasterDashboard() {
   const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setAuthError('');
-    setAuthInfo('');
     setIsAuthLoading(true);
 
     const email = authEmail.trim();
@@ -544,23 +542,6 @@ export default function SuperAdminMasterDashboard() {
       }
     } finally {
       setIsAuthLoading(false);
-    }
-  };
-
-  const handleForgotPassword = async () => {
-    setAuthError('');
-    setAuthInfo('');
-    const email = authEmail.trim();
-    if (!email || !email.includes('@')) {
-      setAuthError('Please enter your Super Admin email above first to receive a password reset link.');
-      return;
-    }
-    try {
-      const auth = getFirebaseAuth();
-      await sendPasswordResetEmail(auth, email);
-      setAuthInfo(`Password reset link sent to ${email}. Check your inbox (and spam folder).`);
-    } catch (err: any) {
-      setAuthError(err?.message || 'Could not send password reset email.');
     }
   };
 
@@ -3270,13 +3251,6 @@ export default function SuperAdminMasterDashboard() {
               </div>
             )}
 
-            {authInfo && (
-              <div className="mb-4 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-medium flex items-center gap-2">
-                <Check className="w-4 h-4 shrink-0" />
-                <span>{authInfo}</span>
-              </div>
-            )}
-
             <form onSubmit={handleLoginSubmit} className="space-y-4">
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
@@ -3296,18 +3270,9 @@ export default function SuperAdminMasterDashboard() {
               </div>
 
               <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-                    Firebase Password
-                  </label>
-                  <button
-                    type="button"
-                    onClick={handleForgotPassword}
-                    className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
-                  >
-                    Forgot / Reset Password?
-                  </button>
-                </div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+                  Firebase Password
+                </label>
                 <div className="relative">
                   <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
